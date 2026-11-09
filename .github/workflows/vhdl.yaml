@@ -17,5 +17,5 @@ jobs:
 
       - name: Analyze all VHDL
         run: |
-          ghdl -i --std=08 src/*.vhd sim/*.vhd   # register all files
-          ghdl -m --std=08 top                   # compile top + everything it uses
+          ghdl -i --std=08 fpga/*.vhdl fpga/**/*.vhdl
+          ghdl -m --std=08 top
