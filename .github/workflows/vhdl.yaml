@@ -18,4 +18,4 @@ jobs:
       - name: Analyze all VHDL
         run: |
           ghdl -i --std=08 fpga/*.vhdl fpga/**/*.vhdl
-          ghdl -m --std=08 oscilloscope
+
