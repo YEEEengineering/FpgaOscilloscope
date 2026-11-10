@@ -1,2 +1,4 @@
-.bpk
-.DS_STORE
+*.bkp
+*.DS_STORE
+
+
