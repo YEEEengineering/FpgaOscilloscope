@@ -1,9 +1,9 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
-entity ram_sim is
-end entity ram_sim;
+entity uart_tx is
+end entity uart_tx;
 
-architecture rtl of ram_sim is
+architecture rtl of uart_tx is
 begin
 end architecture rtl;
