@@ -1,6 +1,6 @@
 <mxfile host="Electron" pages="9">
   <diagram name="Oscilloscope" id="adAMFnuEUjRze8TJZtp2">
-    <mxGraphModel dx="2561" dy="1290" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="1776" dy="706" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="j59xOHy0IiKKQPAG0CxI-0" />
         <mxCell id="j59xOHy0IiKKQPAG0CxI-1" parent="j59xOHy0IiKKQPAG0CxI-0" />
@@ -290,7 +290,7 @@
             <mxPoint x="350" y="50" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="96RM6nA_MJqdfIUunAiN-32" connectable="0" parent="96RM6nA_MJqdfIUunAiN-31" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontSize,fontStyle,textOpacity,labelBorderWidth,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelBackgroundColor=#60a917;fontColor=#ffffff;labelBorderColor=#2D7600;" value="streaming_data[n:0]" vertex="1">
+        <mxCell id="96RM6nA_MJqdfIUunAiN-32" connectable="0" parent="96RM6nA_MJqdfIUunAiN-31" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontSize,fontStyle,textOpacity,labelBorderWidth,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelBackgroundColor=#60a917;fontColor=#ffffff;labelBorderColor=#2D7600;" value="streaming_data[7:0]" vertex="1">
           <mxGeometry relative="1" x="0.0245" as="geometry">
             <mxPoint x="-140" y="-36" as="offset" />
           </mxGeometry>
@@ -317,6 +317,11 @@
           <mxGeometry height="50" relative="1" width="50" as="geometry">
             <mxPoint x="270" y="470" as="sourcePoint" />
             <mxPoint x="410" y="290" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="OIFC81ePpUG9AulfKMS5-17" connectable="0" parent="96RM6nA_MJqdfIUunAiN-36" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontSize,fontStyle,textOpacity,labelBorderWidth,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelBackgroundColor=#1ba1e2;fontColor=#ffffff;labelBorderColor=#006EAF;" value="capture_done" vertex="1">
+          <mxGeometry relative="1" x="0.679" y="-1" as="geometry">
+            <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="96RM6nA_MJqdfIUunAiN-39" edge="1" parent="j59xOHy0IiKKQPAG0CxI-1" source="n8xVCIciz2VErWCru97l-30" style="endArrow=none;html=1;rounded=0;strokeColor=#006EAF;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;defaultLabelBackgroundColor=page;jumpStyle=none;endSize=3;entryX=0;entryY=0.75;entryDx=0;entryDy=-9;entryPerimeter=0;exitX=1;exitY=0.25;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;fillColor=#1ba1e2;" target="96RM6nA_MJqdfIUunAiN-33" value="">
