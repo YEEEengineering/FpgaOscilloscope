@@ -1,6 +1,10 @@
 <mxfile host="Electron">
   <diagram name="Oscilloscope" id="adAMFnuEUjRze8TJZtp2">
+<<<<<<< HEAD
+    <mxGraphModel dx="2450" dy="1206" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+=======
     <mxGraphModel dx="2399" dy="1169" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+>>>>>>> bb0b9552822f245fb48508f17527f67377985a96
       <root>
         <mxCell id="j59xOHy0IiKKQPAG0CxI-0" />
         <mxCell id="j59xOHy0IiKKQPAG0CxI-1" parent="j59xOHy0IiKKQPAG0CxI-0" />
@@ -488,6 +492,17 @@
         <mxCell id="OIFC81ePpUG9AulfKMS5-16" connectable="0" parent="OIFC81ePpUG9AulfKMS5-14" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontSize,fontStyle,textOpacity,labelBorderWidth,defaultLabelBackgroundColor,labelPadding;labelBackgroundColor=#d80073;fontColor=#ffffff;labelBorderColor=#A50040;defaultLabelBackgroundColor=page;" value="config" vertex="1">
           <mxGeometry relative="1" x="-0.1864" as="geometry">
             <mxPoint x="-130" y="150" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="KQM_SVh1qLaZhPfyZTLC-0" edge="1" parent="j59xOHy0IiKKQPAG0CxI-1" source="n8xVCIciz2VErWCru97l-30" style="endArrow=classic;html=1;rounded=0;strokeColor=default;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;defaultLabelBackgroundColor=page;jumpStyle=none;endSize=3;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="n8xVCIciz2VErWCru97l-10" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="-60" y="280" as="sourcePoint" />
+            <mxPoint x="-10" y="230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="KQM_SVh1qLaZhPfyZTLC-1" connectable="0" parent="KQM_SVh1qLaZhPfyZTLC-0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;" value="dump_done" vertex="1">
+          <mxGeometry relative="1" x="0.0771" as="geometry">
+            <mxPoint x="2" y="-10" as="offset" />
           </mxGeometry>
         </mxCell>
       </root>
