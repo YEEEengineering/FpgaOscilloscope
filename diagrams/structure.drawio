@@ -1,6 +1,6 @@
-<mxfile host="Electron" pages="8">
+<mxfile host="Electron" pages="9">
   <diagram name="Oscilloscope" id="adAMFnuEUjRze8TJZtp2">
-    <mxGraphModel dx="2285" dy="1084" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="1613" dy="584" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="j59xOHy0IiKKQPAG0CxI-0" />
         <mxCell id="j59xOHy0IiKKQPAG0CxI-1" parent="j59xOHy0IiKKQPAG0CxI-0" />
@@ -396,7 +396,7 @@
             <mxPoint x="400" y="510" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="96RM6nA_MJqdfIUunAiN-46" connectable="0" parent="96RM6nA_MJqdfIUunAiN-45" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;" value="uart_tx_data_received" vertex="1">
+        <mxCell id="96RM6nA_MJqdfIUunAiN-46" connectable="0" parent="96RM6nA_MJqdfIUunAiN-45" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;" value="uart_tx_data_ready" vertex="1">
           <mxGeometry relative="1" x="0.0523" y="2" as="geometry">
             <mxPoint y="-12" as="offset" />
           </mxGeometry>
@@ -416,56 +416,56 @@
     </mxGraphModel>
   </diagram>
   <diagram id="TkWFahctp-oQih3-TEw1" name="UART RX">
-    <mxGraphModel dx="1704" dy="1023" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="1006" dy="748" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="OQJUEyNQwCLJHrW4ku8--1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;UART RX&lt;/h1&gt;&lt;p&gt;Block responsible for taking uart and turning it into complete bytes to be put on the rx_byte bus. When complete byte is captured, the rx_byte_valid is set high.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;When the oscilloscope is in &quot;streaming&quot; mode, it will capture the samples which is stored to the memory from the FSM, when a trigger has happened, it will take the samples from the read machine&amp;nbsp;&lt;/p&gt;" vertex="1">
+        <mxCell id="OQJUEyNQwCLJHrW4ku8--1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;UART RX&lt;/h1&gt;&lt;p&gt;Block responsible for taking uart and turning it into complete bytes to be put on the rx_byte bus. When complete byte is captured, the rx_byte_valid is set high.&lt;/p&gt;" vertex="1">
           <mxGeometry height="320" width="180" x="30" y="20" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="4Dw0QUHAcmh12XlCIqSN" name="Config registers">
-    <mxGraphModel dx="566" dy="340" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="653" dy="486" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="9VnyEzh3xJPl6dXQEE8x-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Config registers&lt;/h1&gt;&lt;p&gt;Block responsible for decoding the uart commands and keeping track of the current configuragion. It is from here the decimator, trigger detector and the capture FSM get their configs. It is also here a bit can be set to trigger a force capture or reseting the system.&lt;/p&gt;" vertex="1">
-          <mxGeometry height="180" width="200" x="40" y="20" as="geometry" />
+        <mxCell id="9VnyEzh3xJPl6dXQEE8x-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Config registers&lt;/h1&gt;&lt;p&gt;Block responsible for decoding the uart commands and keeping track of the current configuragion.&lt;/p&gt;&lt;p&gt;It is from here the decimator, trigger detector and the capture FSM get their configs. It is also here a bit can be set to trigger a force capture or reseting the system.&lt;/p&gt;" vertex="1">
+          <mxGeometry height="240" width="200" x="40" y="20" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="iEAkXmNpKL5JYhP92c3G" name="ADC Interface">
-    <mxGraphModel dx="680" dy="408" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="599" dy="445" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="GK1i-XZnrLUQYLEWp1kR-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;ADC Interface&lt;/h1&gt;&lt;p&gt;The ADC interface is responsible for interracting with the on board ADC. When a sample is ready, it should be put on the bus and the sample_valid signal should be put high.&lt;/p&gt;" vertex="1">
+        <mxCell id="GK1i-XZnrLUQYLEWp1kR-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;ADC Interface&lt;/h1&gt;&lt;p&gt;The ADC interface is responsible for interracting with the on board ADC. When a sample is ready, it should be put on the bus and the sample_valid signal should be put high for one clock cycle.&lt;/p&gt;" vertex="1">
           <mxGeometry height="150" width="180" x="50" y="20" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="EKZwxDpVzdSsOKfZvovl" name="Trigger detector">
-    <mxGraphModel dx="1178" dy="708" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="585" dy="435" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="iWCTV-HaqVz2_9rOHk33-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Trigger detector&lt;/h1&gt;&lt;p&gt;The trigger detector is responsible for detecting when a trigger has occured (no shit). When it has happened, it pulls the trigger_detected high which notifies the FSM.&amp;nbsp;&lt;/p&gt;" vertex="1">
+        <mxCell id="iWCTV-HaqVz2_9rOHk33-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Trigger detector&lt;/h1&gt;&lt;p&gt;The trigger detector is responsible for detecting when a trigger has occured (no shit). When it has happened, it pulls the trigger_detected high which notifies the FSM.&amp;nbsp;&lt;/p&gt;&lt;p&gt;The trigger detector can be pipelined, but will have to have a known delay so that the FSM can be sure of which sample caused the trigger.&lt;/p&gt;" vertex="1">
           <mxGeometry height="280" width="230" x="20" y="10" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
-  <diagram id="mZRuhFiyUGyZKZgZp1uW" name="Read machine">
-    <mxGraphModel dx="982" dy="590" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+  <diagram id="mZRuhFiyUGyZKZgZp1uW" name="Dumping machine">
+    <mxGraphModel dx="423" dy="314" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="KsqKg5qE-op1CQ1tENW4-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Read machine&lt;/h1&gt;&lt;p&gt;The read machine is responsible for dumping the memory to the uart rx when the capture_done signal is high. When that happens, it is also supplied with the &quot;start&quot; address in memory where the start of the sample stream sits.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;It should read the data from memory and but it on the bus to the rx module. When data is placed there, it should put data_valid high. When data_read is put high it can continue with the next sample until all samples have been sent.&lt;/p&gt;" vertex="1">
-          <mxGeometry height="330" width="180" x="20" y="10" as="geometry" />
+        <mxCell id="KsqKg5qE-op1CQ1tENW4-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Dumping machine&lt;/h1&gt;&lt;p&gt;The dumping machine is responsible for dumping the memory to the uart module when a capture is done. This is done after capture_done is put high. When this happens, the FSM supplies the dumping machine with the start address in memory where the dump should start.&lt;/p&gt;&lt;p&gt;The dumping machine is responsible for implementing the &quot;dump protocol&quot; (tbd.) so the PC can interpret the sent data.&lt;/p&gt;&lt;p&gt;The data to be sent is placed on dumping_data, and the dumping_data_valid should be but high. A new sample can be supplied when uart_tx_data_ready is put high.&lt;/p&gt;" vertex="1">
+          <mxGeometry height="330" width="240" x="20" y="10" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
@@ -482,12 +482,23 @@
     </mxGraphModel>
   </diagram>
   <diagram id="DMTntXrVaN64pij0Dg0a" name="UART TX">
-    <mxGraphModel dx="566" dy="340" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="703" dy="523" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="qtpRnQjA5I3psX4R2hAj-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;UART TX&lt;/h1&gt;&lt;p&gt;This module is responsible for the UART sending. When the data_valid/write_enable is set high, it stores the data on the data bus, serializes it and sends it to the computer.&lt;/p&gt;&lt;p&gt;When done sending, it puts the data_read high to signal that it is ready for new data.&lt;/p&gt;&lt;p&gt;When we are in &quot;streaming&quot; mode, we will not use the data_ready signal because we dont care if we miss a sample or two. However, when we are emptying the memory, we cant miss a sample.&lt;/p&gt;" vertex="1">
+        <mxCell id="qtpRnQjA5I3psX4R2hAj-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;UART TX&lt;/h1&gt;&lt;p&gt;This module is responsible for the UART sending. When the uart_tx_data_valid is put high, the data on the uart_tx_data bus is valid and should be read and sent over USART.&lt;/p&gt;&lt;p&gt;When done sending, it puts the uart_tx_data_ready high to signal that it is ready for new data.&lt;/p&gt;&lt;p&gt;When in streaming mode, it receives samples from the decimator and does not use flow control via the uart_tx_data_ready.&lt;/p&gt;" vertex="1">
           <mxGeometry height="330" width="180" x="30" y="20" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="5xEvI3goS_JLTMvbY3kw" name="Decimator">
+    <mxGraphModel dx="455" dy="338" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="46OOI5R5tfvbz7dRnpwf-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Decimator&lt;br&gt;&lt;/h1&gt;&lt;div&gt;The decimator is responsible for discarding some of the samples to enable continious streaming of samples over UART.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;How much to throw away will be decided by the config registers.&lt;/div&gt;" vertex="1">
+          <mxGeometry height="280" width="180" x="30" y="10" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
