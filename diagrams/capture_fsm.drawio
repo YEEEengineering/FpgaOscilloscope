@@ -1,0 +1,13 @@
+<mxfile host="Electron">
+  <diagram id="45d3xkEBEqVlf0SHrCT9" name="Capture FSM">
+    <mxGraphModel dx="1006" dy="748" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="fNfGoZJELLuKtiln5UwK-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Capture FSM&lt;/h1&gt;&lt;p&gt;The capture FSM is responsible for managing the state of the oscilloscope.&lt;/p&gt;&lt;p&gt;It receives all samples and information about if a trigger has happened. If it has, it continues to fill the RAM until it has written 2^n/2 extra slots. After that, it puts the data_out to high impedance which to not interfere with the read machine.&lt;/p&gt;&lt;p&gt;It also signals to the read machine (via capture_done) that the capture is done and that the read machine can start sending the captured data. The start address of the data which should be sent is in the first_capture_address bus.&lt;/p&gt;&lt;p&gt;It is controlled by the config registers which can tell it to force a trigger or that we should restart.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&amp;nbsp;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="420" width="180" x="30" y="20" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
