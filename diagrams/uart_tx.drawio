@@ -1,0 +1,13 @@
+<mxfile host="Electron">
+  <diagram id="DMTntXrVaN64pij0Dg0a" name="UART TX">
+    <mxGraphModel dx="1006" dy="748" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="qtpRnQjA5I3psX4R2hAj-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;UART TX&lt;/h1&gt;&lt;p&gt;This module is responsible for the UART sending. When the data_valid/write_enable is set high, it stores the data on the data bus, serializes it and sends it to the computer.&lt;/p&gt;&lt;p&gt;When done sending, it puts the data_read high to signal that it is ready for new data.&lt;/p&gt;&lt;p&gt;When we are in &quot;streaming&quot; mode, we will not use the data_ready signal because we dont care if we miss a sample or two. However, when we are emptying the memory, we cant miss a sample.&lt;/p&gt;" vertex="1">
+          <mxGeometry height="330" width="180" x="30" y="20" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
