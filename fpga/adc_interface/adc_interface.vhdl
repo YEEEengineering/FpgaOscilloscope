@@ -1,9 +1,9 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
-entity spi_decoder is
-end entity spi_decoder;
+entity adc_interface is
+end entity adc_interface;
 
-architecture rtl of spi_decoder is
+architecture rtl of adc_interface is
 begin
 end architecture rtl;
