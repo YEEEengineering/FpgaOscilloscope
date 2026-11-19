@@ -1,4 +1,5 @@
--- Created by Martin 
+-- Created by Martin
+-- Claude used for debugging
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.NUMERIC_STD.all;
@@ -8,7 +9,7 @@ entity ram_tb is
 end entity;
 
 architecture sim of ram_tb is
-    constant CLK_PERIOD : time := 10 ns;   -- 10 clocks per bit
+    constant CLK_PERIOD : time := 10 ns;
     constant ADDRESS_WIDTH : positive := 10;
     constant DATA_WIDTH : positive := 10;
 
@@ -22,12 +23,15 @@ begin
     -- Setting the clock
     clk <= not clk after CLK_PERIOD / 2;
 
+    -- Adding ram instance
     dut : entity work.ram
         generic map (ADDRESS_WIDTH => ADDRESS_WIDTH, DATA_WIDTH => DATA_WIDTH)
         port map (clk => clk, write_enable => write_enable, data_in => data_in,
             address_in => address_in, data_out => data_out, address_out => address_out);
     
+    
     test : process
+    -- Tmp variables for feeding data and address to the procedures
         variable address : unsigned (ADDRESS_WIDTH - 1 downto 0);
         variable data : std_logic_vector (ADDRESS_WIDTH - 1 downto 0);
 
