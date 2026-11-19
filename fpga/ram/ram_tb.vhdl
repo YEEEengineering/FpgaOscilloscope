@@ -13,11 +13,23 @@ architecture sim of ram_tb is
     constant DATA_WIDTH : positive := 10;
 
     signal clk : std_logic := '1';
-    signal write_enable : std_logic;
+    signal write_enable : std_logic := '0';
     signal data_in : std_logic_vector(DATA_WIDTH - 1 downto 0);
     signal address_in : unsigned(ADDRESS_WIDTH - 1 downto 0);
     signal data_out : std_logic_vector(DATA_WIDTH - 1 downto 0);
-    signal address_out : unsigned(ADDRESS_WIDTH - 1 downto 0);
+    signal address_out : unsigned(ADDRESS_WIDTH - 1 downto 0);    
+begin
+    -- Setting the clock
+    clk <= not clk after CLK_PERIOD / 2;
+
+    dut : entity work.ram
+        generic map (ADDRESS_WIDTH => ADDRESS_WIDTH, DATA_WIDTH => DATA_WIDTH)
+        port map (clk => clk, write_enable => write_enable, data_in => data_in,
+            address_in => address_in, data_out => data_out, address_out => address_out);
+    
+    test : process
+        variable address : unsigned (ADDRESS_WIDTH - 1 downto 0);
+        variable data : std_logic_vector (ADDRESS_WIDTH - 1 downto 0);
 
     -- Procedure for writing to a specified address
     procedure write_to_address
@@ -42,6 +54,7 @@ architecture sim of ram_tb is
         wait until rising_edge(clk);
         address_out <= address;
         wait until rising_edge(clk);
+        wait until falling_edge(clk);
         data := data_out;
     end procedure read_from_address;
 
@@ -64,32 +77,29 @@ architecture sim of ram_tb is
             severity error;
     end procedure write_read_verify;
 
-begin
-    -- Setting the clock
-    clk <= not clk after CLK_PERIOD / 2;
-
-    dut : entity work.ram
-        generic map (ADDRESS_WIDTH => ADDRESS_WIDTH, DATA_WIDTH => DATA_WIDTH)
-        port map (clk => clk, write_enable => write_enable, data_in => data_in,
-            address_in => address_in, data_out => data_out, address_out => address_out);
-    
-    test : process
-        variable address : unsigned (ADDRESS_WIDTH - 1 downto 0);
     begin
         -- Testing different addresses
-        address := to_unsigned(1032, ADDRESS_WIDTH);
-        write_read_verify(address, "00010101");
-        
-        address := to_unsigned(121234, ADDRESS_WIDTH);
-        write_read_verify(address, "111111111111111");
-        
-        address := to_unsigned(112340, ADDRESS_WIDTH);
-        write_read_verify(address, "001011101");
-        
-        address := to_unsigned(16650, ADDRESS_WIDTH);
-        write_read_verify(address, "11111111111");
-
         address := to_unsigned(0, ADDRESS_WIDTH);
-        write_read_verify(address, "0");
+        data := std_logic_vector(to_unsigned(21, DATA_WIDTH));
+        write_read_verify(address, data);
+        
+        address := to_unsigned(1, ADDRESS_WIDTH);
+        data := std_logic_vector(to_unsigned(32151432, DATA_WIDTH));
+        write_read_verify(address, data);
+        
+        address := to_unsigned(2, ADDRESS_WIDTH);
+        data := std_logic_vector(to_unsigned(0, DATA_WIDTH));
+        write_read_verify(address, data);
+        
+        address := to_unsigned(3, ADDRESS_WIDTH);
+        data := std_logic_vector(to_unsigned(9999999999, DATA_WIDTH));
+        write_read_verify(address, data);
+
+        address := to_unsigned(4, ADDRESS_WIDTH);
+        data := std_logic_vector(to_unsigned(3414321, DATA_WIDTH));
+        write_read_verify(address, data);
+
+        report "All tests done";
+        finish;
     end process;
 end architecture;
