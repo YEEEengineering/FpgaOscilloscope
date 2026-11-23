@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<ProcessHandle Version="1" Minor="0">
+    <Process Command="vivado.bat" Owner="martmar" Host="ED4220-04" Pid="14140" HostCore="12" HostMemory="034122715136">
+    </Process>
+</ProcessHandle>
+<?xml version="1.0"?>
+<ProcessHandle Version="1" Minor="0">
+    <Process Command="vivado.bat" Owner="martmar" Host="ED4220-04" Pid="11760" HostCore="12" HostMemory="034122715136">
+    </Process>
+</ProcessHandle>
+<?xml version="1.0"?>
+<ProcessHandle Version="1" Minor="0">
+    <Process Command="vivado.bat" Owner="martmar" Host="ED4220-04" Pid="5252" HostCore="12" HostMemory="034122715136">
+    </Process>
+</ProcessHandle>
+<?xml version="1.0"?>
+<ProcessHandle Version="1" Minor="0">
+    <Process Command="vivado.bat" Owner="martmar" Host="ED4220-04" Pid="8076" HostCore="12" HostMemory="034122715136">
+    </Process>
+</ProcessHandle>
+<?xml version="1.0"?>
+<ProcessHandle Version="1" Minor="0">
+    <Process Command="vivado.bat" Owner="martmar" Host="ED4220-04" Pid="2148" HostCore="12" HostMemory="034122715136">
+    </Process>
+</ProcessHandle>
+<?xml version="1.0"?>
+<ProcessHandle Version="1" Minor="0">
+    <Process Command="vivado.bat" Owner="martmar" Host="ED4220-04" Pid="10256" HostCore="12" HostMemory="034122715136">
+    </Process>
+</ProcessHandle>
+<?xml version="1.0"?>
+<ProcessHandle Version="1" Minor="0">
+    <Process Command="vivado.bat" Owner="martmar" Host="ED4220-04" Pid="5212" HostCore="12" HostMemory="034122715136">
+    </Process>
+</ProcessHandle>
