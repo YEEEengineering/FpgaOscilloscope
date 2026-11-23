@@ -51,7 +51,7 @@ begin
     );
 
     -- Getting the clock started and reseting
-    clk <= not clk after CLK_PERIOD;
+    clk <= not clk after CLK_PERIOD / 2;
     reset_n <= '0', '1' after 10 ns;
 
     process is
