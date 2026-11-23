@@ -1,16 +1,21 @@
+-- Import standard VHDL types and helpers used by this testbench.
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
-use std.env.all;  
+use std.env.all;  -- Provides finish, which stops the simulation.
 
+-- A testbench has no external pins; it creates and checks signals internally.
 entity tb_adc_interface is
 end entity tb_adc_interface;
 
 architecture sim of tb_adc_interface is
-    constant CLK_PERIOD : time := 10 ns;  -- 100 MHz clock
-    constant TB_TIMEOUT_CYCLES : positive := 8;  -- short timeout for simulation
+    -- One clock period is 10 ns, which represents a 100 MHz clock.
+    constant CLK_PERIOD : time := 10 ns;
+    -- Use a short timeout so timeout tests finish quickly in simulation.
+    constant TB_TIMEOUT_CYCLES : positive := 8;
 
-    -- Testbench signals connected to DUT
+    -- DUT means "Design Under Test": the adc_interface being tested.
+    -- These signals act like the connections to a simulated XADC.
     signal clk_100mhz : std_logic := '0';
     signal reset      : std_logic := '1';
     signal eoc        : std_logic := '0';
@@ -24,10 +29,11 @@ architecture sim of tb_adc_interface is
     signal reader_busy   : std_logic;
     signal error_timeout : std_logic;
 begin
-    -- Create the 100 MHz clock
+    -- Toggle the clock every half period to create a continuous clock.
     clk_100mhz <= not clk_100mhz after CLK_PERIOD / 2;
 
-    -- Instantiate the ADC interface under test
+    -- Create the DUT instance and set its timeout to 8 clock cycles.
+    -- generic map sets configuration values; port map connects signals.
     dut : entity work.adc_interface
         generic map (TIMEOUT_CYCLES => TB_TIMEOUT_CYCLES)
         port map (
@@ -45,31 +51,34 @@ begin
             error_timeout => error_timeout
         );
 
+    -- This process applies test inputs and checks the DUT outputs.
     stimulus : process
-        -- Wait one clock edge, then an extra 1 ns, so checked values are stable
+        -- Wait for a rising clock edge, then allow registered outputs to update.
         procedure tick is
         begin
             wait until rising_edge(clk_100mhz);
             wait for 1 ns;
         end procedure;
 
-        -- Simulate one conversion and the following DRP read cycle
+        -- Simulate one complete ADC conversion and check its result.
         procedure send_sample(
             constant expected_code : in natural;
             constant hold_eoc_high : in boolean := false
         ) is
         begin
-            -- Keep the test data inside a valid 12-bit ADC range
+            -- A 12-bit unsigned value can range from 0 to 4095.
             assert expected_code <= 4095
                 report "TEST ERROR: invalid 12-bit test code" severity failure;
 
-            -- Start from idle state
+            -- Start with EOC and DRDY low, as when the interface is idle.
             eoc <= '0';
             drdy <= '0';
             tick;
+            -- DEN should not be requested before a conversion completes.
             assert den = '0' report "Unexpected DEN before EOC" severity failure;
 
-            -- Conversion is done; DUT should request a read from VAUX3
+            -- Raise EOC to tell the DUT that a conversion has completed.
+            -- The DUT should respond with a one-cycle DRP read request on DEN.
             eoc <= '1';
             tick;
             assert den = '1' report "DEN missing after EOC" severity failure;
@@ -78,11 +87,12 @@ begin
             assert dwe = '0' report "DWE must be low for a read" severity failure;
             assert sample_valid = '0' report "sample_valid too early" severity failure;
 
+            -- Normally EOC is a pulse; one test keeps it high to check edge detection.
             if not hold_eoc_high then
                 eoc <= '0';
             end if;
 
-            -- Wait for the simulated XADC DRP response
+            -- Delay the simulated XADC response by three clock cycles.
             for i in 1 to 3 loop
                 tick;
                 assert den = '0' report "DEN must be a one-cycle pulse" severity failure;
@@ -90,13 +100,13 @@ begin
                 assert error_timeout = '0' report "Unexpected timeout" severity failure;
             end loop;
 
-            -- Put a valid ADC word on DO[15:4] and set DRDY high
-            -- Lower nibble is nonzero to prove the DUT slices correctly
+            -- Put the 12-bit test code in DO[15:4], where the DUT expects it.
+            -- The low four bits are nonzero to catch an incorrect bit selection.
             do   <= std_logic_vector(to_unsigned(expected_code, 12)) & "1010";
             drdy <= '1';
             tick;
 
-            -- The DUT should take only the upper 12 bits and output the sample
+            -- Check that the DUT outputs exactly the expected 12-bit code.
             assert sample = std_logic_vector(to_unsigned(expected_code, 12))
                 report "Wrong ADC sample. Expected " & integer'image(expected_code)
                     & ", got " & integer'image(to_integer(unsigned(sample)))
@@ -105,12 +115,12 @@ begin
                 report "sample_valid missing when DRDY asserted" severity failure;
             assert den = '0' report "Unexpected DEN during DRDY" severity failure;
 
-            -- sample_valid should be a one-cycle pulse only
+            -- Keep DRDY high another cycle; sample_valid must not repeat.
             tick;
             assert sample_valid = '0'
                 report "sample_valid must be exactly one clock cycle" severity failure;
 
-            -- DRDY drops low; the reader should return to WAIT_EOC
+            -- Lower DRDY; the DUT should finish this read and become idle.
             drdy <= '0';
             tick;
             assert reader_busy = '0'
@@ -118,7 +128,7 @@ begin
             assert sample_valid = '0' report "Unexpected extra sample" severity failure;
 
             if hold_eoc_high then
-                -- A held-high EOC should not start a second read
+                -- A high EOC level must not cause another request without a new edge.
                 tick;
                 assert den = '0'
                     report "Duplicate DEN while EOC remains high" severity failure;
@@ -127,10 +137,11 @@ begin
             end if;
 
             assert error_timeout = '0' report "Unexpected error" severity failure;
+            -- Print a message so each successful normal read is visible in the log.
             report "PASS: received ADC code " & integer'image(expected_code) severity note;
         end procedure;
     begin
-        -- Test 1: reset state and constant DRP address / read mode
+        -- Test 1: check reset values and the fixed VAUX3 read address.
         tick;
         assert sample = std_logic_vector(to_unsigned(0, 12))
             report "Sample must reset to zero" severity failure;
@@ -141,16 +152,17 @@ begin
         assert daddr = "0010011" and dwe = '0'
             report "DRP address or read mode incorrect" severity failure;
 
-        -- Release reset and start normal operation
+        -- Deassert reset so the DUT can begin accepting conversions.
         reset <= '0';
         tick;
 
-        -- Test 2: normal reads corresponding to XADC input 0.1, 0.5, 0.9 V.
+        -- Test 2: read low, middle, and high 12-bit values.
+        -- The third call holds EOC high to check that one level causes one read.
         send_sample(410);
         send_sample(2048);  
         send_sample(3686, true); -- keep EOC high to test duplicate trigger prevention
 
-        -- Test 3: no DRDY response => sticky timeout and FAULT
+        -- Test 3: never assert DRDY; the DUT should time out and enter FAULT.
         eoc <= '0';
         drdy <= '0';
         tick;
@@ -166,12 +178,12 @@ begin
         assert reader_busy = '0' report "Not in FAULT after timeout" severity failure;
         assert sample_valid = '0' report "Invalid sample on timeout" severity failure;
 
-        -- In FAULT, a new EOC must not start another read
+        -- Check that a new EOC is ignored while the DUT is in FAULT.
         eoc <= '1';
         tick;
         assert den = '0' report "Reader did not stay in FAULT" severity failure;
 
-        -- Test 4: reset must recover from FAULT
+        -- Test 4: reset should clear the error and recover from FAULT.
         eoc <= '0';
         reset <= '1';
         tick;
@@ -183,7 +195,7 @@ begin
         tick;
         send_sample(1234);
 
-        -- Test 5: DRDY stuck high AFTER a valid read => timeout
+        -- Test 5: provide one sample, then keep DRDY high until timeout.
         eoc <= '0';
         drdy <= '0';
         tick;
@@ -203,7 +215,7 @@ begin
             report "Missing timeout when DRDY is stuck high" severity failure;
         assert sample_valid = '0' report "Duplicate sample with stuck DRDY" severity failure;
 
-        -- All checks passed; stop the simulation
+        -- Reaching this line means every assertion passed; end the simulation.
         report "ALL ADC INTERFACE TESTS PASSED" severity note;
         finish;
         wait;
