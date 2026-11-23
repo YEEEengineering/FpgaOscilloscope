@@ -13,7 +13,7 @@ entity uart_rx is
         rx : in std_logic;
         rx_data : out std_logic_vector(7 downto 0);
         rx_data_valid : out std_logic;
-        framing_error : out std_logic
+        framing_error : out std_logic := '0'
     );
 end entity uart_rx;
 
@@ -38,26 +38,42 @@ begin
                     end if;
 
                 when getting_timing =>
-                    clocks_since_start_bit := clocks_since_start_bit + 1;
-                    if clocks_since_start_bit = clocks_per_bit / 2 then
-                        bits_read := 0;
-                        clocks_since_last_data_bit := 0;
-                        current_state := getting_data;
-                    end if;
+                    -- If start bit is interrupted, restart from idle
+                    if rx = '1' then
+                        current_state := idle;
+                    -- If start bit is still 0
+                    else
+                        clocks_since_start_bit := clocks_since_start_bit + 1;
+
+                        -- If weve reached half the start bit, enter the getting_data state and start
+                        -- counting until the middle of the next bit.
+                        if clocks_since_start_bit = clocks_per_bit / 2 then
+                            bits_read := 0;
+                            clocks_since_last_data_bit := 0;
+                            current_state := getting_data;
+                        end if;
+                end if;
                 
                 when getting_data =>
+                    -- Increment counter
                     clocks_since_last_data_bit := clocks_since_last_data_bit + 1;
-                    if clocks_since_last_data_bit = clocks_per_bit - 1 then
+                    -- If weve reached the middle point of the bit
+                    if clocks_since_last_data_bit = clocks_per_bit then
+                        -- Reset the counter
                         clocks_since_last_data_bit := 0;
+                        -- If we are done
                         if bits_read = 8 then
+                            -- If we see the stop bit, return to idle and pass on the data
                             if rx = '1' then
                                 current_state := idle;
                                 rx_data <= data;
                                 rx_data_valid <= '1';
+                            -- If we dont see the stop bit, set flag for framing error and return to idle
                             else
                                 framing_error <= '1';
                                 current_state := idle;
                             end if;
+                        -- If we should sample the data
                         else
                             -- Shift the data up
                             data(6 downto 0) := data(7 downto 1);
@@ -73,6 +89,7 @@ begin
             clocks_since_start_bit := 0;
             clocks_since_last_data_bit := 0;
             rx_data_valid <= '0';
+            framing_error <= '0';
         end if;
     end process data;
 end architecture rtl;
