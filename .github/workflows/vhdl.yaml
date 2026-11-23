@@ -19,3 +19,8 @@ jobs:
         run: |
           ghdl -i --std=08 fpga/*.vhdl fpga/**/*.vhdl
 
+      - name: Analyze design
+        run: |
+          ghdl -a --std=08 $(find fpga -name '*.vhdl' ! -name '*_tb.vhdl' | sort)
+          ghdl -a --std=08 $(find fpga -name '*_tb.vhdl' | sort)
+
