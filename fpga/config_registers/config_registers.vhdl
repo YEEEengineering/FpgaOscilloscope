@@ -26,6 +26,7 @@ begin
             if current_state = waiting_for_packet then
                 key := rx_byte;
             elsif current_state = one_packet_received then
+                -- To be expanded
                 case key is 
                     when "00000000" =>
                         trigger_mode <= rx_byte(0);
