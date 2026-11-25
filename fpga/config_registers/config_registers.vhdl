@@ -18,7 +18,7 @@ architecture rtl of config_registers is
 
 
 begin
-    packet_received : process(clk) is
+    packet_received : process(clk, reset_n) is
     variable key : std_logic_vector(7 downto 0);
     variable current_state : state_type;
     begin
