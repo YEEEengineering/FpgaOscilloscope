@@ -13,7 +13,7 @@ architecture rtl of root is
     begin
     wrapper_inst : entity work.uart_tx
     port map (
-        data => "10101010",
+        data => "01010101",
         valid => '1',
         clk => CLK100MHZ,
         reset_n => CPU_RESETN,
