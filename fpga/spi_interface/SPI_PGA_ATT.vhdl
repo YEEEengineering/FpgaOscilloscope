@@ -30,6 +30,18 @@ use IEEE.STD_LOGIC_1164.ALL;
 -- any Xilinx leaf cells in this code.
 --library UNISIM;
 --use UNISIM.VComponents.all;
+-- Gain codes
+-- 000 = 1
+-- 001 = 2
+-- 010 = 4
+-- 011 = 5
+-- 100 = 8
+-- 101 = 10
+-- 110 = 16
+-- 111 = 32
+--Atten codes
+-- ...
+
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
