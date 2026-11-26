@@ -1,0 +1,19 @@
+[project]
+name = "client"
+version = "0.1.0"
+description = "Python client for configuring and monitoring the oscilloscope."
+authors = [
+    { name = "Martin Martinsson", email = "martinsson.martin03@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.14.4",
+    "pyserial>=3.5",
+]
+
+[project.scripts]
+client = "client.main:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
