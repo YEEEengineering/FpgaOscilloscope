@@ -1,0 +1,2 @@
+class PacketReader():
+    raise NotImplementedError()

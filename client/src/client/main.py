@@ -1,16 +1,20 @@
-from client.link import FakeLink, Link
-from client.models import SimulationConfiguration
+from client.link import FakeLink, UARTLink,Link
+from client.models import SimulationConfiguration, ClientConfiguration 
 
 
 def main():
     testing = True
     link: Link
+    config : ClientConfiguration
 
     if testing:
-        config = SimulationConfiguration(simulated_frequency=1_000, simulated_sample_rate=1_000_000)
+        config = SimulationConfiguration()
         link = FakeLink(config)
     else:
-        raise NotImplementedError("UART mode is not set up yet")
+        config = ClientConfiguration()
+        link = UARTLink(config)
+
+    
 
     print("Starting the Oscilloscope viewer...")
     link.close()

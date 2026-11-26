@@ -3,7 +3,7 @@ import serial
 import threading
 from .link import Link
 
-class UartLink(Link):
+class UARTLink(Link):
     _serializer : serial.Serial
     _lock : threading.Lock
 
