@@ -20,7 +20,7 @@ def create_capture_packet(sample: int, address: int) -> bytes:
 def _create_packet(key: MessageType, sample: int, address: int) -> bytes:
     return bytes([SYNC_BYTE_VALUE, key]) + sample.to_bytes(3, "big", signed=True) + address.to_bytes(3, "big", signed=False)
 
-def decode_configuration_packet(data: bytes) -> tuple[MessageType, int, int]:
+def decode_sample_packet(data: bytes) -> tuple[MessageType, int, int]:
     if len(data) != PACKET_LENGTH:
         raise ValueError(f"Expected packet length. Got {len(data)} bytes, expected {PACKET_LENGTH}.")
     if data[0] != SYNC_BYTE_VALUE:

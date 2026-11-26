@@ -10,4 +10,4 @@ def test_tx_round_trip():
 
 def test_rx_round_trip():
     packet = rx_protocol.create_capture_packet(-500, 1234)
-    assert rx_protocol.decode_configuration_packet(packet) == (rx_protocol.MessageType.capture, -500, 1234)
+    assert rx_protocol.decode_sample_packet(packet) == (rx_protocol.MessageType.capture, -500, 1234)

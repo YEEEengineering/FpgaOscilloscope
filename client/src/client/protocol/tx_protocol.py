@@ -1,5 +1,4 @@
 # Written by Martin
-
 from enum import IntEnum
 
 """Constants for the protocol"""

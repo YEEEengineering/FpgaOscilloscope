@@ -1,7 +1,7 @@
 # Written by Martin
 import serial
 import threading
-from client.link.link import Link
+from .link import Link
 
 class UartLink(Link):
     _serializer : serial.Serial
