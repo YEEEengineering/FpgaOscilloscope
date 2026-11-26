@@ -1,3 +1,32 @@
 *.bkp
+.DS_Store
 *.DS_STORE
 build/
+
+*.cache/
+*.runs/
+*.sim/
+*.hw/
+*.gen/
+*.ip_user_files/
+.Xil/
+NA/
+
+# Logs, journals, backups, temp files
+*.jou
+*.log
+*.str
+*.backup.*
+vivado*.zip
+webtalk*
+usage_statistics_webtalk.*
+*.wdb
+*.pb
+
+# Build outputs (if exported outside .runs)
+*.bit
+*.bin
+*.mcs
+*.prm
+*.ltx
+*.dcp
