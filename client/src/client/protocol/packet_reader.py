@@ -1,2 +1,6 @@
+from client.models import StreamingSample, CaptureSample
+
 class PacketReader():
-    raise NotImplementedError()
+    def parsePackets(data: bytes) -> tuple[list[StreamingSample], list[CaptureSample]]:
+        pass
+

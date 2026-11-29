@@ -1,7 +1,8 @@
 from typing import NamedTuple
 
 class CaptureSample(NamedTuple):
-    raise NotImplementedError()
+    value : int
+    address : int
 
 class StreamingSample(NamedTuple):
-    raise NotImplementedError()
+    value : int
