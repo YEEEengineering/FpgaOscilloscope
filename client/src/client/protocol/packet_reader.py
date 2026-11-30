@@ -20,25 +20,31 @@ class PacketReader():
         self._buffer.extend(data)
 
         result = ParsingResult([], [])
-        while len(self._buffer) > RX_PACKET_LENGTH:
+        while len(self._buffer) >= RX_PACKET_LENGTH:
             pos = self._buffer.find(RX_SYNC_BYTE_VALUE)
 
             # If the sync bit is not seen, clear the buffer and return result
             if pos == -1:
                 self._buffer.clear()
-                return result
+                break
 
             # If we dont see the complete packet, clear the 
             if pos > len(self._buffer) - RX_PACKET_LENGTH:
-                self._buffer = self._buffer[pos:]
-                return result
+                del self._buffer[:pos]
+                break
             
             # If we have a valid pos which fits inside the current byte frame
-            else:
+            try:
                 packet = decode_packet(self._buffer[pos:pos + RX_PACKET_LENGTH])
-                if packet is CaptureSample:
-                    result.capture_samples.append(packet)
-                else:
-                    result.streaming_samples.append(packet)
-                self._buffer = self._buffer[pos + RX_PACKET_LENGTH:]
+
+            except ValueError as e:
+                print(f"Error reading packet: {e}. Skipping packet...")
+                del self._buffer[:pos + 1]
+                continue
+                
+            if isinstance(packet, CaptureSample):
+                result.capture_samples.append(packet)
+            else:
+                result.streaming_samples.append(packet)
+            self._buffer = self._buffer[pos + RX_PACKET_LENGTH:]
         return result
