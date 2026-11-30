@@ -2,9 +2,9 @@
 from enum import IntEnum
 
 """Constants for the protocol"""
-SYNC_BYTE = 0xA5
+TX_SYNC_BYTE_VALUE = 0xA5
 VALUE_BYTES = 3
-PACKET_LENGTH = 2 + VALUE_BYTES 
+TX_PACKET_LENGTH = 2 + VALUE_BYTES 
 
 """Defines what keys are used for config. These must match those in fpga/config_registers"""
 class ConfigurationKeys(IntEnum):
@@ -28,14 +28,14 @@ def create_command_packet(key: ConfigurationKeys) -> bytes:
 
 """Method for creating the configuration packet"""
 def _create_configuration_packet(key: ConfigurationKeys, value: int) -> bytes:
-    return bytes([SYNC_BYTE, key]) + value.to_bytes(VALUE_BYTES, "big", signed=True)
+    return bytes([TX_SYNC_BYTE_VALUE, key]) + value.to_bytes(VALUE_BYTES, "big", signed=True)
 
 """Method for decoding a received configuration packet"""
 def decode_configuration_packet(data: bytes) -> tuple[ConfigurationKeys, int]:
-    if len(data) != PACKET_LENGTH:
-        raise ValueError(f"Expected packet length. Got {len(data)} bytes, expected {PACKET_LENGTH}.")
-    if data[0] != SYNC_BYTE:
-        raise ValueError(f"Wrong sync byte. Got {data[0]}, expected {SYNC_BYTE}.")
+    if len(data) != TX_PACKET_LENGTH:
+        raise ValueError(f"Expected packet length. Got {len(data)} bytes, expected {TX_PACKET_LENGTH}.")
+    if data[0] != TX_SYNC_BYTE_VALUE:
+        raise ValueError(f"Wrong sync byte. Got {data[0]}, expected {TX_SYNC_BYTE_VALUE}.")
     key = ConfigurationKeys(data[1])
     value = int.from_bytes(data[2:], "big", signed=True)
     return key, value

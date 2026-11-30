@@ -1,11 +1,35 @@
 from client.models import StreamingSample, CaptureSample
 from typing import NamedTuple
 
+from .rx_protocol import RX_SYNC_BYTE_VALUE, RX_PACKET_LENGTH
+from .tx_protocol import TX_SYNC_BYTE_VALUE, TX_PACKET_LENGTH
+
+
 class ParsingResult(NamedTuple):
     streaming_samples : list[StreamingSample]
     capture_samples : list[CaptureSample]
 
 class PacketReader():
-    def parsePackets(data: bytes) -> ParsingResult:
-        pass
+
+    _buffer : bytearray
+
+    def __init__(self) -> None:
+        self._buffer = bytearray()
+
+    def parsePackets(self, data: bytes) -> ParsingResult:
+        self._buffer.extend(data)
+
+        result = ParsingResult()
+        while len(self._buffer > RX_PACKET_LENGTH):
+            pos = self._buffer.find(RX_SYNC_BYTE_VALUE)
+
+            # If the sync bit is not seen, clear the buffer and return result
+            if pos == -1:
+                self._buffer.clear()
+                return result
+
+            # If we dont see the complete packet, clear the 
+            if pos > len(self._buffer) - RX_PACKET_LENGTH:
+                self._buffer = self._buffer[pos:]
+                return result
 
