@@ -17,6 +17,9 @@ class PacketReader():
         self._buffer = bytearray()
 
     def parsePackets(self, data: bytes) -> ParsingResult:
+        if data == None:
+            raise ValueError("Cannot parse none as byte data.")
+        
         self._buffer.extend(data)
 
         result = ParsingResult([], [])

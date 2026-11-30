@@ -4,7 +4,6 @@ from client.link import Link
 from client.models import ClientConfiguration
 from .ring_buffer import IntRingBuffer
 from threading import Thread, Lock, Event
-import numpy
 
 class Scope():
     _link : Link
@@ -24,7 +23,7 @@ class Scope():
     _currently_capturing : bool
 
     # Event to stop the reading thread. Used when resetting
-    _stop_reading_thread : Event
+    _stop_reading_thread_event : Event
 
     def __init__(self, link: Link, config: ClientConfiguration):
         self._link = link
@@ -33,15 +32,14 @@ class Scope():
         self._window = IntRingBuffer(config.window_size)
         self._window_lock = Lock()
         self._capture = list[int]()
-        self._capture_done = Event().clear()
+        self._capture_done = Event()
         self._currently_capturing = False
-        self._stop_reading_thread = Event().clear()
+        self._stop_reading_thread_event = Event()
 
     """Starting the oscilloscope reader thread."""
     def start(self) -> None:
-        self._reader_thread = Thread(target=self._run)
-        
-        self._reader_thread.run()
+        self._reader_thread = Thread(target=self._run, name="scope-reader", daemon=True)
+        self._reader_thread.start()
         return
 
     """Used by the ui to change trigger mode"""
@@ -80,12 +78,12 @@ class Scope():
 
     """Internal main function for the running thread. If the stop signal is set, the reading thread returns."""
     def _run(self):
-        while True and not self._stop_reading_thread.is_set():
-            data = self._link.read()
+        while True and not self._stop_reading_thread_event.is_set():
+            data = self._link.read(self._config.batch_size)
             packets = self._packet_reader.parsePackets(data)
             if len(packets.capture_samples) == 0:
                 with self._window_lock:
-                    self._window.store(packets.streaming_samples)
+                    self._window.store([sample.value for sample in packets.streaming_samples])
             else:
                 self._capture.append(packets.capture_samples)
                 # If a complete capture is done set the flag and return
