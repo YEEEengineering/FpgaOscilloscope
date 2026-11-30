@@ -4,7 +4,8 @@ from client.scope import Scope
 from client.ui import MainPage
 
 import argparse
-
+import pyqtgraph as pg
+import sys
 
 def main():
     parser = argparse.ArgumentParser(description="Oscilloscope client")
@@ -27,5 +28,8 @@ def main():
     scope = Scope(link, config)
     scope.start()
 
-    main_page = MainPage(scope)
-    main_page.run()
+    app = pg.mkQApp("Oscilloscope")
+    window = MainPage(scope)
+    window.show()
+    sys.exit(app.exec()) 
+

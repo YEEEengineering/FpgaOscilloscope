@@ -4,6 +4,7 @@ from client.link import Link
 from client.models import ClientConfiguration
 from .ring_buffer import IntRingBuffer
 from threading import Thread, Lock, Event
+import numpy
 
 class Scope():
     _link : Link
@@ -41,6 +42,11 @@ class Scope():
         self._reader_thread = Thread(target=self._run, name="scope-reader", daemon=True)
         self._reader_thread.start()
         return
+
+    def get_window(self) -> numpy.ndarray:
+        """Copy of the latest streamed samples, oldest first. Safe to call from the UI."""
+        with self._window_lock:
+            return self._window.get()
 
     """Used by the ui to change trigger mode"""
     def set_trigger_mode(self, mode: TriggerMode):
