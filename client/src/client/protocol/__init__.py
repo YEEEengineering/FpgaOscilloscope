@@ -4,6 +4,7 @@ from .tx_protocol import (
     create_trigger_mode_packet,
     create_reset_packet,
     create_force_trigger_packet,
+    TriggerMode
 )
 from .packet_reader import PacketReader, ParsingResult
 __all__ = [
@@ -15,5 +16,6 @@ __all__ = [
     "create_reset_packet",
     "create_force_trigger_packet",
     "PacketReader",
-    "ParsingResult"
+    "ParsingResult",
+    "TriggerMode"
 ]
