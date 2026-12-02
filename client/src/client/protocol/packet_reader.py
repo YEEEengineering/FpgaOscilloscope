@@ -1,13 +1,7 @@
-from client.models import StreamingSample, CaptureSample
-from typing import NamedTuple
+from client.models import Sample
 
 from .rx_protocol import RX_SYNC_BYTE_VALUE, RX_PACKET_LENGTH, decode_packet
 from .tx_protocol import TX_SYNC_BYTE_VALUE, TX_PACKET_LENGTH
-
-
-class ParsingResult(NamedTuple):
-    streaming_samples : list[StreamingSample]
-    capture_samples : list[CaptureSample]
 
 class PacketReader():
 
@@ -16,13 +10,13 @@ class PacketReader():
     def __init__(self) -> None:
         self._buffer = bytearray()
 
-    def parsePackets(self, data: bytes) -> ParsingResult:
+    def parsePackets(self, data: bytes) -> Sample:
         if data == None:
             raise ValueError("Cannot parse none as byte data.")
         
         self._buffer.extend(data)
 
-        result = ParsingResult([], [])
+        result = list()
         while len(self._buffer) >= RX_PACKET_LENGTH:
             pos = self._buffer.find(RX_SYNC_BYTE_VALUE)
 
@@ -44,10 +38,9 @@ class PacketReader():
                 print(f"Error reading packet: {e}. Skipping packet...")
                 del self._buffer[:pos + 1]
                 continue
-                
-            if isinstance(packet, CaptureSample):
-                result.capture_samples.append(packet)
-            else:
-                result.streaming_samples.append(packet)
+
+            result.append(packet)
+
+            # Move the buffer forward
             self._buffer = self._buffer[pos + RX_PACKET_LENGTH:]
         return result
