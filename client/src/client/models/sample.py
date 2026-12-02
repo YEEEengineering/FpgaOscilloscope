@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 
-
 FRACTION_BITS = 16
 VALUE_BITS = 20
 
@@ -27,7 +26,7 @@ class Sample:
         return cls(round(value * (1 << FRACTION_BITS)), is_capture)
 
     """Getting the float value"""
-    def value(self) -> float:
+    def get_float(self) -> float:
         return self.raw / (1 << FRACTION_BITS)
 
     """Getting the bytes value"""

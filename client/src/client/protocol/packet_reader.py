@@ -1,16 +1,14 @@
 from client.models import Sample
 
 from .rx_protocol import RX_SYNC_BYTE_VALUE, RX_PACKET_LENGTH, decode_packet
-from .tx_protocol import TX_SYNC_BYTE_VALUE, TX_PACKET_LENGTH
 
 class PacketReader():
-
     _buffer : bytearray
 
     def __init__(self) -> None:
         self._buffer = bytearray()
 
-    def parsePackets(self, data: bytes) -> Sample:
+    def parsePackets(self, data: bytes) -> list[Sample]:
         if data == None:
             raise ValueError("Cannot parse none as byte data.")
         

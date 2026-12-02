@@ -28,10 +28,9 @@ class MainPage(QtWidgets.QWidget):
         self.trigger_mode_group.addButton(self.rising_trigger_radio_button)
         self.trigger_mode_group.addButton(self.falling_trigger_radio_button)
 
-        # Input field for trigger value
-        self.trigger_level_input = QtWidgets.QDoubleSpinBox()
-        self.trigger_level_input.setRange(-32.0, 32)
-        self.trigger_level_input.setDecimals(4)
+        # Input field for trigger value (20 bit fixed point signed integer)
+        self.trigger_level_input = QtWidgets.QSpinBox()
+        self.trigger_level_input.setRange(-8, 8)
 
         # Layout
         self.control_panel = QtWidgets.QHBoxLayout()
@@ -78,4 +77,10 @@ class MainPage(QtWidgets.QWidget):
         self._scope.set_trigger_mode(mode)
     
     def _update(self):
-        self.curve.setData(self._scope.get_window())
+        # If we are done receiving a capture
+        if self._scope.capture_done_event.is_set():
+            capture = self._scope.capture
+            self.curve.setData(capture)
+        # No capture, just update the streaming
+        else:
+            self.curve.setData(self._scope.get_window())

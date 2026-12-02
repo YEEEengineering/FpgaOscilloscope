@@ -1,8 +1,8 @@
 # Written by Martin
 from client.protocol import PacketReader, TriggerMode, create_force_trigger_packet, create_reset_packet, create_trigger_value_packet, create_trigger_mode_packet
 from client.link import Link
-from client.models import ClientConfiguration
-from .ring_buffer import IntRingBuffer
+from client.models import ClientConfiguration, Sample
+from .ring_buffer import FloatRingBuffer
 from threading import Thread, Lock, Event
 import numpy
 
@@ -13,12 +13,12 @@ class Scope():
     _config : ClientConfiguration
 
     # Holds the current streaming samples. Is owned by the reader thread
-    _window : IntRingBuffer 
+    _window : FloatRingBuffer 
     _window_lock : Lock
 
     # Holds the capture. Also owned by the reading thread until capture is done. When set, the ui owns it.
-    _capture : list[int]
-    _capture_done : Event
+    capture : list[int]
+    capture_done_event : Event
 
     # State of the oscilloscope. True if we are currently receiving a capture
     _currently_capturing : bool
@@ -30,10 +30,10 @@ class Scope():
         self._link = link
         self._packet_reader = PacketReader()
         self._config = config
-        self._window = IntRingBuffer(config.window_size)
+        self._window = FloatRingBuffer(config.window_size)
         self._window_lock = Lock()
-        self._capture = list[int]()
-        self._capture_done = Event()
+        self.capture = list[float]()
+        self.capture_done_event = Event()
         self._currently_capturing = False
         self._stop_reading_thread_event = Event()
 
@@ -86,14 +86,19 @@ class Scope():
     def _run(self):
         while True and not self._stop_reading_thread_event.is_set():
             data = self._link.read(self._config.batch_size)
-            packets = self._packet_reader.parsePackets(data)
-            if len(packets.capture_samples) == 0:
-                with self._window_lock:
-                    self._window.store([sample.value for sample in packets.streaming_samples])
-            else:
-                self._capture.append(packets.capture_samples)
+            samples = self._packet_reader.parsePackets(data)
+
+            # If we receive capture samples
+            if self._currently_capturing or any(sample.is_capture for sample in samples):
+                self._currently_capturing = True
+                self.capture.append(samples)
                 # If a complete capture is done set the flag and return
-                if self._capture == self._config.capture_size:
-                    self._capture_done.set()
+                if self.capture == self._config.capture_size:
+                    self.capture_done_event.set()
                     break
+
+            else:
+                with self._window_lock:
+                    self._window.store([sample.get_float() for sample in samples])
+
         

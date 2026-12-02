@@ -4,7 +4,8 @@ from client.models import TriggerMode
 
 """Constants for the protocol"""
 TX_SYNC_BYTE_VALUE = 0xA5
-TX_PACKET_LENGTH = 5
+VALUE_BYTES = 3
+TX_PACKET_LENGTH = 2 + VALUE_BYTES
 
 """Defines what keys are used for config. These must match those in fpga/config_registers"""
 class _ConfigurationKeys(IntEnum):
@@ -45,6 +46,7 @@ def _decode_configuration_packet(data: bytes) -> tuple[_ConfigurationKeys, int]:
         raise ValueError(f"Expected packet length. Got {len(data)} bytes, expected {TX_PACKET_LENGTH}.")
     if data[0] != TX_SYNC_BYTE_VALUE:
         raise ValueError(f"Wrong sync byte. Got {data[0]}, expected {TX_SYNC_BYTE_VALUE}.")
+    
     key = _ConfigurationKeys(data[1])
     value = int.from_bytes(data[2:], "big", signed=True)
     return key, value
