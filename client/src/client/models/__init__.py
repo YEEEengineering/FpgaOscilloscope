@@ -1,6 +1,6 @@
 from .configuration import ClientConfiguration
 from .simulation_configuration import SimulationConfiguration
-from .sample import CaptureSample, StreamingSample
+from .sample import Sample
 from .trigger import TriggerMode
 
-__all__ = ["ClientConfiguration", "SimulationConfiguration", "CaptureSample", "StreamingSample", "TriggerMode"]
+__all__ = ["ClientConfiguration", "SimulationConfiguration", "TriggerMode", "Sample"]
