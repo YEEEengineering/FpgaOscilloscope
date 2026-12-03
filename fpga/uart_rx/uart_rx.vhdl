@@ -3,12 +3,6 @@ library ieee;
 use ieee.std_logic_1164.all;
 
 entity uart_rx is
-<<<<<<< HEAD
-    port (
-        clk : in std_logic;
-        reset_n : in std_logic;
-        rx : in std_logic
-=======
     generic (
         CLK_FREQ : POSITIVE := 100_000_000;
         BAUDRATE : POSITIVE := 115_200
@@ -20,19 +14,10 @@ entity uart_rx is
         rx_data : out std_logic_vector(7 downto 0);
         rx_data_valid : out std_logic;
         framing_error : out std_logic := '0'
->>>>>>> 8c131e522b5efbcb8cc71fe3e870b1267c89eeae
     );
 end entity uart_rx;
 
 architecture rtl of uart_rx is
-<<<<<<< HEAD
-    type state_type is ();
-        
-begin
-    
-
-end architecture rtl;
-=======
     constant clocks_per_bit : INTEGER := CLK_FREQ / BAUDRATE;
     type state_type is (idle, getting_timing, getting_data);
 begin
@@ -108,4 +93,3 @@ begin
         end if;
     end process data;
 end architecture rtl;
->>>>>>> 8c131e522b5efbcb8cc71fe3e870b1267c89eeae
