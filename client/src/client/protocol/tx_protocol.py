@@ -14,19 +14,13 @@ class _ConfigurationKeys(IntEnum):
     reset = 0x2
     force_trigger = 0x3
 
-"""Values for the trigger mode. These must match those in fpga/config_registers"""
-_TRIGGER_MODE_VALUES: dict[TriggerMode, int] = {
-    TriggerMode.rising: 0x0,
-    TriggerMode.falling: 0x1,
-}
-
 """Sets the trigger value. Int must be in the 20bit fixed point format."""
 def create_trigger_value_packet(value: int) -> bytes:
     return _create_configuration_packet(_ConfigurationKeys.trigger_value, value)
 
 """Sets which edge the trigger fires on"""
 def create_trigger_mode_packet(mode: TriggerMode) -> bytes:
-    return _create_configuration_packet(_ConfigurationKeys.trigger_mode, _TRIGGER_MODE_VALUES[mode])
+    return _create_configuration_packet(_ConfigurationKeys.trigger_mode, TriggerMode)
 
 """Resets the FPGA"""
 def create_reset_packet() -> bytes:
