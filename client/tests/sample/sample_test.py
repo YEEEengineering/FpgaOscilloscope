@@ -5,3 +5,4 @@ def test_byte_conversion():
     sample = Sample.from_bytes(sample_bytes)
     retreived_bytes = sample.to_bytes()
     assert sample_bytes == retreived_bytes
+
