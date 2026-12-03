@@ -1,0 +1,86 @@
+from client.scope import Scope
+from client.protocol import TriggerMode
+import pyqtgraph as pg
+from pyqtgraph.Qt import QtCore, QtWidgets
+import logging
+
+logger = logging.getLogger(__name__)
+
+class MainPage(QtWidgets.QWidget):
+    def __init__(self, scope: Scope):
+        super().__init__()
+        self._scope = scope
+        self.setWindowTitle("Oscilloscope")
+
+        # Setting the plot
+        self.plot = pg.PlotWidget()
+        self.plot.showGrid(x=True, y=True)
+        self.curve = self.plot.plot(pen='y')
+
+        # Buttons
+        self.force_reset_button = QtWidgets.QPushButton("Force reset")
+        self.force_trigger_button = QtWidgets.QPushButton("Force trigger")
+
+        # Radio buttons for triggers
+        self.rising_trigger_radio_button = QtWidgets.QRadioButton("Rising trigger")
+        self.falling_trigger_radio_button = QtWidgets.QRadioButton("Falling trigger")
+        self.trigger_mode_group = QtWidgets.QButtonGroup()
+        self.trigger_mode_group.addButton(self.rising_trigger_radio_button)
+        self.trigger_mode_group.addButton(self.falling_trigger_radio_button)
+
+        # Input field for trigger value (20 bit fixed point signed integer)
+        self.trigger_level_input = QtWidgets.QSpinBox()
+        self.trigger_level_input.setRange(-8, 8)
+
+        # Layout
+        self.control_panel = QtWidgets.QHBoxLayout()
+        self.control_panel.addWidget(self.force_reset_button)
+        self.control_panel.addWidget(self.force_trigger_button)
+        self.control_panel.addSpacing(20)
+        self.control_panel.addWidget(self.rising_trigger_radio_button)
+        self.control_panel.addWidget(self.falling_trigger_radio_button)
+        self.control_panel.addSpacing(20)
+        self.control_panel.addWidget(QtWidgets.QLabel("Trigger level:"))
+        self.control_panel.addWidget(self.trigger_level_input)
+        self.control_panel.addStretch()
+
+        self.main_layout = QtWidgets.QVBoxLayout(self)
+        self.main_layout.addWidget(self.plot, stretch=1)
+        self.main_layout.addLayout(self.control_panel)
+
+        # Callbacks
+        self.force_reset_button.clicked.connect(self._reset)
+        self.force_trigger_button.clicked.connect(self._force_trigger)
+        self.rising_trigger_radio_button.toggled.connect(self._update_trigger_mode)
+        self.trigger_level_input.editingFinished.connect(self._update_trigger_value)
+
+        # Update timer
+        self.timer = QtCore.QTimer()
+        self.timer.timeout.connect(self._update)
+        self.timer.start(30)
+    
+    def _reset(self):
+        logger.info("Force reset pressed")
+        self._scope.reset()
+
+    def _force_trigger(self):
+        logger.info("Force trigger pressed")
+        self._scope.force_trigger()
+
+    def _update_trigger_value(self):
+        logger.info("Trigger level set to %s", self.trigger_level_input.value())
+        self._scope.set_trigger_value(self.trigger_level_input.value())
+
+    def _update_trigger_mode(self):
+        mode = TriggerMode.rising if self.rising_trigger_radio_button.isChecked() else TriggerMode.falling
+        logger.info("Trigger mode set to %s", mode.name)
+        self._scope.set_trigger_mode(mode)
+    
+    def _update(self):
+        # If we are done receiving a capture
+        if self._scope.capture_done_event.is_set():
+            capture = self._scope.capture
+            self.curve.setData(capture)
+        # No capture, just update the streaming
+        else:
+            self.curve.setData(self._scope.get_window())

@@ -96,7 +96,7 @@ begin
         write_read_verify(address, data);
         
         address := to_unsigned(3, ADDRESS_WIDTH);
-        data := std_logic_vector(to_unsigned(9999999999, DATA_WIDTH));
+        data := std_logic_vector(to_unsigned(9999, DATA_WIDTH));
         write_read_verify(address, data);
 
         address := to_unsigned(4, ADDRESS_WIDTH);
