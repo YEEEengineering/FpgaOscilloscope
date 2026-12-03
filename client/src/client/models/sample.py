@@ -31,12 +31,12 @@ class Sample:
 
     """Getting the bytes value"""
     def to_bytes(self) -> bytes:
-        return self.raw.to_bytes(VALUE_BYTES, "big", signed=True) + bytes([self.is_capture])
+        return bytes([self.is_capture]) + self.raw.to_bytes(VALUE_BYTES, "big", signed=True)
 
     """From bytes to Sample."""
     @classmethod
     def from_bytes(cls, data: bytes) -> "Sample":
         if len(data) != SAMPLE_WORD_BYTES:
             raise ValueError(f"Expected {SAMPLE_WORD_BYTES} bytes, got {len(data)}.")
-        raw = int.from_bytes(data[:VALUE_BYTES], "big", signed=True)
-        return cls(raw, bool(data[VALUE_BYTES]))
+        raw = int.from_bytes(data[1:VALUE_BYTES + 1], "big", signed=True)
+        return cls(raw, bool(data[0]))
