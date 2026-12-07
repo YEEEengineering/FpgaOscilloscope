@@ -87,6 +87,7 @@ class Scope():
 
     """Release a trigger. Called from the ui"""
     def release_trigger(self):
+        self.capture = list[Sample]()
         self.capture_done_event.clear()
 
     """Internal main function for the running thread. If the stop signal is set, the reading thread returns."""

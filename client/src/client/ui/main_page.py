@@ -12,6 +12,7 @@ class MainPage(QtWidgets.QWidget):
         super().__init__()
         self._scope = scope
         self.setWindowTitle("Oscilloscope")
+        self._capture_displayed = False
 
         # Setting the plot
         self.plot = pg.PlotWidget()
@@ -22,6 +23,7 @@ class MainPage(QtWidgets.QWidget):
         self.force_reset_button = QtWidgets.QPushButton("Force reset")
         self.force_trigger_button = QtWidgets.QPushButton("Force trigger")
         self.release_trigger_button = QtWidgets.QPushButton("Release trigger")
+        self.release_trigger_button.setEnabled(False)
 
         # Radio buttons for triggers
         self.rising_trigger_radio_button = QtWidgets.QRadioButton("Rising trigger")
@@ -66,9 +68,12 @@ class MainPage(QtWidgets.QWidget):
     def _reset(self):
         logger.info("Force reset pressed")
         self._scope.reset()
+        self._capture_displayed = False
+        self.release_trigger_button.setEnabled(False)
 
     def _release_trigger(self):
-        self.release_trigger_button.setDisabled()
+        self.release_trigger_button.setEnabled(False)
+        self._capture_displayed = False
         self._scope.release_trigger()
 
     def _force_trigger(self):
@@ -87,9 +92,12 @@ class MainPage(QtWidgets.QWidget):
     def _update(self):
         # If we are done receiving a capture
         if self._scope.capture_done_event.is_set():
+            if self._capture_displayed:
+                return
             logger.info("Capture received")
-            self.release_trigger_button.setEnabled()
+            self.release_trigger_button.setEnabled(True)
             data = numpy.array([sample.get_float() for sample in self._scope.capture])
+            self._capture_displayed = True
         # No capture, just update the streaming
         else:
             data = self._scope.get_window()

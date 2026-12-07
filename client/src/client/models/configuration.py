@@ -15,4 +15,4 @@ class ClientConfiguration(BaseModel):
     batch_size : int = 1000
 
     # How large a capture is
-    capture_size : int = 1000
+    capture_size : int = 2**15
