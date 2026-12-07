@@ -1,0 +1,13 @@
+<mxfile host="Electron">
+  <diagram name="Sida-1" id="A3Y6PM1gqScl8zNlmp9J">
+    <mxGraphModel dx="565" dy="420" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="pDnmR3FzuJKrssTc1ftG-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;UART Controller&lt;/h1&gt;&lt;p&gt;The uart controller is the packet assembler for the packets getting streamed to the uart tx line. Will use the procotol specified in the protocols diagram. Please note that the d_sample_valid only should be high for ONE clock cycle when a NEW sample is available.&lt;/p&gt;" vertex="1">
+          <mxGeometry height="190" width="210" x="20" y="10" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
