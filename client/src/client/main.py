@@ -24,7 +24,7 @@ def main():
         link = FakeLink(config)
     else:
         config = ClientConfiguration()
-        link = UARTLink(config)
+        link = UARTLink(config.port, config.baudrate, config.timeout)
 
     print("Starting the Oscilloscope viewer...")
 

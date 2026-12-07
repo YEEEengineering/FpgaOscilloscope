@@ -2,8 +2,7 @@ from client.models import Sample
 from client.models.sample import SAMPLE_WORD_BYTES
 
 RX_SYNC_BYTE_VALUE = 0xA5
-RX_PACKET_LENGTH = 1 + SAMPLE_WORD_BYTES  # sync byte + sample word
-
+RX_PACKET_LENGTH = 1 + SAMPLE_WORD_BYTES
 
 def create_packet(sample: Sample) -> bytes:
     return bytes([RX_SYNC_BYTE_VALUE]) + sample.to_bytes()

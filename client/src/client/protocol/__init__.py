@@ -3,7 +3,11 @@ from .tx_protocol import (
     create_trigger_mode_packet,
     create_reset_packet,
     create_force_trigger_packet,
-    TriggerMode
+    TriggerMode,
+    decode_configuration_packet,
+    ConfigurationKeys,
+    TX_SYNC_BYTE_VALUE,
+    TX_PACKET_LENGTH
 )
 from .packet_reader import PacketReader
 __all__ = [
@@ -12,5 +16,9 @@ __all__ = [
     "create_reset_packet",
     "create_force_trigger_packet",
     "PacketReader",
-    "TriggerMode"
+    "TriggerMode",
+    "decode_configuration_packet",
+    "ConfigurationKeys",
+    "TX_SYNC_BYTE_VALUE",
+    "TX_PACKET_LENGTH"
 ]

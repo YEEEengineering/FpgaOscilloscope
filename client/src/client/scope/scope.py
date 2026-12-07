@@ -4,7 +4,10 @@ from client.link import Link
 from client.models import ClientConfiguration, Sample
 from .ring_buffer import FloatRingBuffer
 from threading import Thread, Lock, Event
+import logging
 import numpy
+
+logger = logging.getLogger(__name__)
 
 class Scope():
     _link : Link
@@ -17,25 +20,27 @@ class Scope():
     _window_lock : Lock
 
     # Holds the capture. Also owned by the reading thread until capture is done. When set, the ui owns it.
-    capture : list[int]
+    capture : list[Sample]
     capture_done_event : Event
-
-    # State of the oscilloscope. True if we are currently receiving a capture
-    _currently_capturing : bool
 
     # Event to stop the reading thread. Used when resetting
     _stop_reading_thread_event : Event
 
     def __init__(self, link: Link, config: ClientConfiguration):
         self._link = link
-        self._packet_reader = PacketReader()
         self._config = config
-        self._window = FloatRingBuffer(config.window_size)
         self._window_lock = Lock()
-        self.capture = list[float]()
         self.capture_done_event = Event()
-        self._currently_capturing = False
         self._stop_reading_thread_event = Event()
+        self._reset_state()
+
+    """Resets the sample and capture state. Only call while the reader thread is stopped."""
+    def _reset_state(self) -> None:
+        self._packet_reader = PacketReader()
+        with self._window_lock:
+            self._window = FloatRingBuffer(self._config.window_size)
+        self.capture = list[Sample]()
+        self.capture_done_event.clear()
 
     """Starting the oscilloscope reader thread."""
     def start(self) -> None:
@@ -61,44 +66,44 @@ class Scope():
     """Force reset on the fpga and the oscilloscope"""
     def reset(self):
         # Stop the reading thread
-        self._stop_reading_thread.set()
+        self._stop_reading_thread_event.set()
         self._reader_thread.join()
-        self._stop_reading_thread.clear()
+        self._stop_reading_thread_event.clear()
 
         # Create and send reset packet
         packet = create_reset_packet()
         self._link.write(packet)
 
         # Reset all fields
-        self.__init__()
+        self._reset_state()
 
         # Start the reading thread again
         self.start()
-
-
 
     """Force a trigger for the fpga"""
     def force_trigger(self):
         packet = create_force_trigger_packet()
         self._link.write(packet)
 
+    """Release a trigger. Called from the ui"""
+    def release_trigger(self):
+        self.capture = list[Sample]()
+        self.capture_done_event.clear()
+
     """Internal main function for the running thread. If the stop signal is set, the reading thread returns."""
     def _run(self):
         while True and not self._stop_reading_thread_event.is_set():
             data = self._link.read(self._config.batch_size)
             samples = self._packet_reader.parsePackets(data)
+            capture_samples = [sample for sample in samples if sample.is_capture]
+            streaming_samples = [sample for sample in samples if not sample.is_capture]
 
-            # If we receive capture samples
-            if self._currently_capturing or any(sample.is_capture for sample in samples):
-                self._currently_capturing = True
-                self.capture.append(samples)
-                # If a complete capture is done set the flag and return
-                if self.capture == self._config.capture_size:
+            # Store capture samples
+            with self._window_lock:
+                self._window.store([sample.get_float() for sample in streaming_samples])
+
+            # The the ui still does not display samples
+            if not self.capture_done_event.is_set():
+                self.capture.extend(capture_samples)
+                if len(self.capture) >= self._config.capture_size:
                     self.capture_done_event.set()
-                    break
-
-            else:
-                with self._window_lock:
-                    self._window.store([sample.get_float() for sample in samples])
-
-        
