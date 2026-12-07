@@ -6,8 +6,6 @@ entity streaming_test_root is
         CLK100MHZ : in STD_LOGIC;
         CPU_RESETN : in STD_LOGIC;
         UART_TX : out STD_LOGIC;
-
-        -- XADC analog inputs (VAUX3 = JXADC XA1, VP/VN = dedicated pins)
         vauxp3 : in STD_LOGIC;
         vauxn3 : in STD_LOGIC;
         vp_in : in STD_LOGIC;
