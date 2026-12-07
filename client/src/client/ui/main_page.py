@@ -3,6 +3,7 @@ from client.protocol import TriggerMode
 import pyqtgraph as pg
 from pyqtgraph.Qt import QtCore, QtWidgets
 import logging
+import numpy
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +21,7 @@ class MainPage(QtWidgets.QWidget):
         # Buttons
         self.force_reset_button = QtWidgets.QPushButton("Force reset")
         self.force_trigger_button = QtWidgets.QPushButton("Force trigger")
+        self.release_trigger_button = QtWidgets.QPushButton("Release trigger")
 
         # Radio buttons for triggers
         self.rising_trigger_radio_button = QtWidgets.QRadioButton("Rising trigger")
@@ -43,6 +45,7 @@ class MainPage(QtWidgets.QWidget):
         self.control_panel.addWidget(QtWidgets.QLabel("Trigger level:"))
         self.control_panel.addWidget(self.trigger_level_input)
         self.control_panel.addStretch()
+        self.control_panel.addWidget(self.release_trigger_button)
 
         self.main_layout = QtWidgets.QVBoxLayout(self)
         self.main_layout.addWidget(self.plot, stretch=1)
@@ -53,6 +56,7 @@ class MainPage(QtWidgets.QWidget):
         self.force_trigger_button.clicked.connect(self._force_trigger)
         self.rising_trigger_radio_button.toggled.connect(self._update_trigger_mode)
         self.trigger_level_input.editingFinished.connect(self._update_trigger_value)
+        self.release_trigger_button.connect(self._release_trigger)
 
         # Update timer
         self.timer = QtCore.QTimer()
@@ -62,6 +66,10 @@ class MainPage(QtWidgets.QWidget):
     def _reset(self):
         logger.info("Force reset pressed")
         self._scope.reset()
+
+    def _release_trigger(self):
+        self.release_trigger_button.setDisabled()
+        self._scope.release_trigger()
 
     def _force_trigger(self):
         logger.info("Force trigger pressed")
@@ -79,8 +87,11 @@ class MainPage(QtWidgets.QWidget):
     def _update(self):
         # If we are done receiving a capture
         if self._scope.capture_done_event.is_set():
-            capture = self._scope.capture
-            self.curve.setData(capture)
+            logger.info("Capture received")
+            self.release_trigger_button.setEnabled()
+            data = numpy.array([sample.get_float() for sample in self._scope.capture])
         # No capture, just update the streaming
         else:
-            self.curve.setData(self._scope.get_window())
+            data = self._scope.get_window()
+
+        self.curve.setData(data)
