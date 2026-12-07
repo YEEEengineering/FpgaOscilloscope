@@ -5,7 +5,9 @@ from .tx_protocol import (
     create_force_trigger_packet,
     TriggerMode,
     decode_configuration_packet,
-    ConfigurationKeys
+    ConfigurationKeys,
+    TX_SYNC_BYTE_VALUE,
+    TX_PACKET_LENGTH
 )
 from .packet_reader import PacketReader
 __all__ = [
@@ -16,5 +18,7 @@ __all__ = [
     "PacketReader",
     "TriggerMode",
     "decode_configuration_packet",
-    "ConfigurationKeys"
+    "ConfigurationKeys",
+    "TX_SYNC_BYTE_VALUE",
+    "TX_PACKET_LENGTH"
 ]

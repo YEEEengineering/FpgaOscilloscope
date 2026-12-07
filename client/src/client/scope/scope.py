@@ -94,8 +94,8 @@ class Scope():
         while True and not self._stop_reading_thread_event.is_set():
             data = self._link.read(self._config.batch_size)
             samples = self._packet_reader.parsePackets(data)
-            capture_samples = [sample for sample in samples if sample.isCapture]
-            streaming_samples = [sample for sample in samples if not sample.isCapture]
+            capture_samples = [sample for sample in samples if sample.is_capture]
+            streaming_samples = [sample for sample in samples if not sample.is_capture]
 
             # Store capture samples
             with self._window_lock:

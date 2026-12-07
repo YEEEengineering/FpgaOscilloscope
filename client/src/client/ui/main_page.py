@@ -56,7 +56,7 @@ class MainPage(QtWidgets.QWidget):
         self.force_trigger_button.clicked.connect(self._force_trigger)
         self.rising_trigger_radio_button.toggled.connect(self._update_trigger_mode)
         self.trigger_level_input.editingFinished.connect(self._update_trigger_value)
-        self.release_trigger_button.connect(self._release_trigger)
+        self.release_trigger_button.clicked.connect(self._release_trigger)
 
         # Update timer
         self.timer = QtCore.QTimer()

@@ -1,9 +1,12 @@
-"""Fake link that simulates the sample stream from the FPGA."""
+# Written by Martin. Claude helped with errors
 
-from client.models import SimulationConfiguration, TriggerMode
+from client.models import SimulationConfiguration, TriggerMode, Sample
 from client.protocol import TX_SYNC_BYTE_VALUE, TX_PACKET_LENGTH, decode_configuration_packet, ConfigurationKeys
+from client.protocol.rx_protocol import RX_PACKET_LENGTH, create_packet
+from client.models.sample import SAMPLE_MIN, SAMPLE_MAX, FRACTION_BITS
 from .link import Link
 import logging
+import math
 
 logger = logging.getLogger(__name__)
 
@@ -15,37 +18,57 @@ class FakeLink(Link):
     def __init__(self, config: SimulationConfiguration):
         self._config = config
         self._samples_generated = 0
+        self._streaming_time = 0.0
+        self._capture_time = 0.0
         self._capture_triggered = False;
         self._capture_samples_sent = 0;
 
 
     def write(self, data: bytes) -> None:
         while len(data) >= TX_PACKET_LENGTH:
-            pos = self._buffer.find(TX_SYNC_BYTE_VALUE)
+            pos = data.find(TX_SYNC_BYTE_VALUE)
 
-            if pos == -1 or pos > len(self._buffer) - TX_PACKET_LENGTH:
+            if pos == -1 or pos > len(data) - TX_PACKET_LENGTH:
                 return
 
-            (key, value) = decode_configuration_packet(self._buffer[pos:pos + TX_PACKET_LENGTH])
+            (key, value) = decode_configuration_packet(data[pos:pos + TX_PACKET_LENGTH])
+            data = data[pos + TX_PACKET_LENGTH:]
             self._handle_packet(key, value)
 
     def _handle_packet(self, key: ConfigurationKeys, value: int) -> None:
-        match key:
-            case ConfigurationKeys.trigger_value:
-                self._trigger_value = value
-            case ConfigurationKeys.trigger_mode:
-                self._trigger_mode = TriggerMode(value)
-            case ConfigurationKeys.reset:
-                self._samples_generated = 0
-                self._capture_triggered = False
-                self._capture_samples_sent = 0
-            case ConfigurationKeys.force_trigger:
-                self._capture_triggered = True
-                self._capture_tri
+        if key == ConfigurationKeys.force_trigger:
+            self._capture_triggered = True
+            self._capture_samples_sent = 0
+            self._capture_time = 0.0
 
     def read(self, max_bytes: int) -> bytes:
-        if 
-        pass
+        max_number_of_packets = max_bytes // RX_PACKET_LENGTH
+        packets = []
+
+        while len(packets) < max_number_of_packets:
+            if self._capture_triggered and self._capture_samples_sent < self._config.capture_size:
+                sample = Sample.from_float(self._next_sine_value(is_capture=True), is_capture=True)
+                self._capture_samples_sent += 1
+                if self._capture_samples_sent == self._config.capture_size:
+                    self._capture_triggered = False
+            else:
+                sample = Sample.from_float(self._next_sine_value(is_capture=False), is_capture=False)
+            packets.append(sample)
+
+        return b"".join(create_packet(sample) for sample in packets)
+
+    def _next_sine_value(self, is_capture: bool) -> float:
+        t = self._capture_time if is_capture else self._streaming_time
+        value = self._config.simulated_amplitude * math.sin(2 * math.pi * self._config.simulated_frequency * t)
+
+        if is_capture:
+            self._capture_time += 1 / self._config.simulated_sample_rate
+        else:
+            self._streaming_time += 1 / self._config.simulated_packet_rate
+
+        self._samples_generated += 1
+        return value
+
 
     def close(self) -> None:
         pass
