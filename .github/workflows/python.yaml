@@ -36,5 +36,11 @@ jobs:
         with:
           enable-cache: true
 
+      # Qt needs these system libraries, and has no display to draw on in CI
+      - name: Install Qt system libraries
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+
       - name: Run tests
+        env:
+          QT_QPA_PLATFORM: offscreen
         run: uv run pytest -v
