@@ -1,8 +1,9 @@
 # Written by Martin. Claude helped with errors
 
-from client.models import SimulationConfiguration, TriggerMode, Sample
-from client.protocol import TX_SYNC_BYTE_VALUE, TX_PACKET_LENGTH, decode_configuration_packet, ConfigurationKeys
-from client.protocol.rx_protocol import RX_PACKET_LENGTH, create_packet
+from client.models import SimulationConfiguration, TriggerMode, Sample, ConfigurationKeys
+from client.protocol import decode_configuration_packet
+from client.protocol.constants import TX_SYNC_BYTE_VALUE, TX_PACKET_LENGTH, RX_PACKET_LENGTH
+from client.protocol.rx_protocol import create_packet
 from client.models.sample import SAMPLE_MIN, SAMPLE_MAX, FRACTION_BITS
 from .link import Link
 import logging

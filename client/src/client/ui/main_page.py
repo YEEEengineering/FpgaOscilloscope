@@ -93,12 +93,12 @@ class MainPage(QtWidgets.QWidget):
         self._scope.force_trigger()
 
     def _update_trigger_value(self):
-        logger.info("Trigger level set to %s", self.trigger_level_input.value())
+        logger.info(f"Trigger level set to {self.trigger_level_input.value()}")
         self._scope.set_trigger_value(self.trigger_level_input.value())
 
     def _update_trigger_mode(self):
         mode = TriggerMode.rising if self.rising_trigger_radio_button.isChecked() else TriggerMode.falling
-        logger.info("Trigger mode set to %s", mode.name)
+        logger.info(f"Trigger mode set to {mode.name}")
         self._scope.set_trigger_mode(mode)
     
     def _update(self):
