@@ -20,7 +20,7 @@ def create_trigger_value_packet(value: int) -> bytes:
 
 """Sets which edge the trigger fires on"""
 def create_trigger_mode_packet(mode: TriggerMode) -> bytes:
-    return _create_configuration_packet(ConfigurationKeys.trigger_mode, TriggerMode)
+    return _create_configuration_packet(ConfigurationKeys.trigger_mode, mode)
 
 """Resets the FPGA"""
 def create_reset_packet() -> bytes:

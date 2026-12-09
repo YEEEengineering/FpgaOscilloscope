@@ -62,9 +62,9 @@ class FakeLink(Link):
         value = self._config.simulated_amplitude * math.sin(2 * math.pi * self._config.simulated_frequency * t)
 
         if is_capture:
-            self._capture_time += 1 / self._config.simulated_sample_rate
+            self._capture_time += 1 / self._config.sample_rate
         else:
-            self._streaming_time += 1 / self._config.simulated_packet_rate
+            self._streaming_time += self._config.decimation_factor / self._config.sample_rate
 
         self._samples_generated += 1
         return value

@@ -32,7 +32,7 @@ def main():
     scope.start()
 
     app = pg.mkQApp("Oscilloscope")
-    window = MainPage(scope)
+    window = MainPage(scope, config)
     window.show()
     sys.exit(app.exec()) 
 

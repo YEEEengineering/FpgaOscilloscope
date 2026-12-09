@@ -1,5 +1,7 @@
 from client.scope import Scope
 from client.protocol import TriggerMode
+from client.models import ClientConfiguration
+from client.models.sample import SAMPLE_MIN, SAMPLE_MAX, FRACTION_BITS
 import pyqtgraph as pg
 from pyqtgraph.Qt import QtCore, QtWidgets
 import logging
@@ -8,16 +10,26 @@ import numpy
 logger = logging.getLogger(__name__)
 
 class MainPage(QtWidgets.QWidget):
-    def __init__(self, scope: Scope):
+    def __init__(self, scope: Scope, config: ClientConfiguration):
         super().__init__()
         self._scope = scope
+        self._config = config
         self.setWindowTitle("Oscilloscope")
         self._capture_displayed = False
 
         # Setting the plot
         self.plot = pg.PlotWidget()
         self.plot.showGrid(x=True, y=True)
+        self.plot.setLabel("bottom", "Time", units="s")
+        self.plot.setLabel("left", "Voltage", units="V")
         self.curve = self.plot.plot(pen='y')
+
+        # Fixed y range covering all values a sample can hold. X follows the data.
+        y_min = SAMPLE_MIN / (1 << FRACTION_BITS)
+        y_max = SAMPLE_MAX / (1 << FRACTION_BITS)
+        self.plot.setYRange(y_min, y_max, padding=0)
+        self.plot.setLimits(yMin=y_min, yMax=y_max)
+        self.plot.enableAutoRange(x=True, y=False)
 
         # Buttons
         self.force_reset_button = QtWidgets.QPushButton("Force reset")
@@ -97,9 +109,12 @@ class MainPage(QtWidgets.QWidget):
             logger.info("Capture received")
             self.release_trigger_button.setEnabled(True)
             data = numpy.array([sample.get_float() for sample in self._scope.capture])
+            rate = self._config.sample_rate
             self._capture_displayed = True
         # No capture, just update the streaming
         else:
             data = self._scope.get_window()
+            rate = self._config.sample_rate / self._config.decimation_factor
 
-        self.curve.setData(data)
+        time = numpy.arange(len(data)) / rate
+        self.curve.setData(time, data)
