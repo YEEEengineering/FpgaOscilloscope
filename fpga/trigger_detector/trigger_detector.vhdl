@@ -4,68 +4,112 @@ use ieee.numeric_std.all;
 
 entity trigger_detector is
     port (
-        clk              : in  std_logic;
-        reset            : in  std_logic;
-        c_sample         : in  std_logic_vector(19 downto 0);
-        c_sample_valid   : in  std_logic;
-        trigger_level    : in  std_logic_vector(19 downto 0);
-        trigger_mode     : in  std_logic; -- 0 = rising, 1 = falling
-        force            : in  std_logic;
-        trigger_detected : out std_logic
+        clk               : in  std_logic;
+        reset             : in  std_logic;
+
+        -- From Level Converter
+        c_sample          : in  signed(19 downto 0);
+        c_sample_valid    : in  std_logic;
+
+        -- From Config Registers
+        trigger_level     : in  signed(19 downto 0);
+        trigger_mode      : in  std_logic;
+        force             : in  std_logic;
+
+        -- To Capture FSM
+        d_sample          : out signed(19 downto 0);
+        d_sample_valid    : out std_logic;
+        trigger_detected  : out std_logic
     );
-end entity;
+end entity trigger_detector;
 
 architecture rtl of trigger_detector is
+
     signal previous_sample : signed(19 downto 0) := (others => '0');
     signal have_previous   : std_logic := '0';
     signal force_previous  : std_logic := '0';
-    signal trigger_reg     : std_logic := '0';
+    signal trigger_pulse   : std_logic := '0';
+
 begin
-    trigger_detected <= trigger_reg;
+
+    -- Pass samples directly to the Capture FSM.
+    d_sample       <= c_sample;
+    d_sample_valid <= c_sample_valid;
+
+    -- Trigger notification.
+    trigger_detected <= trigger_pulse;
 
     process(clk)
-        variable current_value : signed(19 downto 0);
-        variable level_value   : signed(19 downto 0);
+
+        variable force_rising_edge : boolean;
+        variable threshold_crossed : boolean;
+
     begin
+
         if rising_edge(clk) then
-            trigger_reg <= '0';
+
+            -- Default: no trigger pulse.
+            trigger_pulse <= '0';
 
             if reset = '1' then
+
                 previous_sample <= (others => '0');
                 have_previous   <= '0';
                 force_previous  <= '0';
-                trigger_reg     <= '0';
+                trigger_pulse   <= '0';
+
             else
-                current_value := signed(c_sample);
-                level_value   := signed(trigger_level);
 
-                -- One event per low-to-high transition on force.
-                if force = '1' and force_previous = '0' then
-                    trigger_reg <= '1';
-
-                elsif c_sample_valid = '1' then
-                    if have_previous = '1' then
-                        if trigger_mode = '0' then
-                            -- Rising: below threshold -> at/above threshold
-                            if previous_sample < level_value and
-                               current_value >= level_value then
-                                trigger_reg <= '1';
-                            end if;
-                        else
-                            -- Falling: above threshold -> at/below threshold
-                            if previous_sample > level_value and
-                               current_value <= level_value then
-                                trigger_reg <= '1';
-                            end if;
-                        end if;
-                    end if;
-
-                    previous_sample <= current_value;
-                    have_previous   <= '1';
-                end if;
+                -- Detect rising edge of force.
+                force_rising_edge :=
+                    (force = '1' and force_previous = '0');
 
                 force_previous <= force;
+
+                -- Check threshold crossings only for valid samples.
+                threshold_crossed := false;
+
+                if c_sample_valid = '1' then
+
+                    if have_previous = '1' then
+
+                        if trigger_mode = '0' then
+
+                            if previous_sample < trigger_level and
+                               c_sample >= trigger_level then
+
+                                threshold_crossed := true;
+
+                            end if;
+
+                        else
+
+                            if previous_sample > trigger_level and
+                               c_sample <= trigger_level then
+
+                                threshold_crossed := true;
+
+                            end if;
+
+                        end if;
+
+                    end if;
+
+                    -- Store latest valid sample.
+                    previous_sample <= c_sample;
+                    have_previous   <= '1';
+
+                end if;
+
+                -- Trigger on either threshold crossing or force request.
+                if force_rising_edge or threshold_crossed then
+                    trigger_pulse <= '1';
+                end if;
+
             end if;
+
         end if;
+
     end process;
-end architecture;
+
+end architecture rtl;
