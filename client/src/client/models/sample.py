@@ -6,9 +6,6 @@ VALUE_BITS = 20
 SAMPLE_MIN = -(1 << (VALUE_BITS - 1))
 SAMPLE_MAX = (1 << (VALUE_BITS - 1)) - 1
 
-VALUE_BYTES = 3
-SAMPLE_WORD_BYTES = VALUE_BYTES + 1
-
 
 @dataclass(frozen=True)
 class Sample:
@@ -28,15 +25,3 @@ class Sample:
     """Getting the float value"""
     def get_float(self) -> float:
         return self.raw / (1 << FRACTION_BITS)
-
-    """Getting the bytes value"""
-    def to_bytes(self) -> bytes:
-        return bytes([self.is_capture]) + self.raw.to_bytes(VALUE_BYTES, "big", signed=True)
-
-    """From bytes to Sample."""
-    @classmethod
-    def from_bytes(cls, data: bytes) -> "Sample":
-        if len(data) != SAMPLE_WORD_BYTES:
-            raise ValueError(f"Expected {SAMPLE_WORD_BYTES} bytes, got {len(data)}.")
-        raw = int.from_bytes(data[1:VALUE_BYTES + 1], "big", signed=True)
-        return cls(raw, bool(data[0]))

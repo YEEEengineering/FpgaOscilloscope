@@ -6,9 +6,16 @@ from .tx_protocol import (
     TriggerMode,
     decode_configuration_packet,
     ConfigurationKeys,
-    TX_SYNC_BYTE_VALUE,
-    TX_PACKET_LENGTH
 )
+from .constants import (
+    TX_SYNC_BYTE_VALUE,
+    TX_PACKET_LENGTH,
+    VALUE_BYTES,
+    RX_SYNC_BYTE_VALUE,
+    RX_PACKET_LENGTH,
+    SAMPLE_WORD_BYTES,
+)
+from .rx_protocol import sample_to_bytes, sample_from_bytes
 from .packet_reader import PacketReader
 __all__ = [
     "create_trigger_value_packet",
@@ -20,5 +27,11 @@ __all__ = [
     "decode_configuration_packet",
     "ConfigurationKeys",
     "TX_SYNC_BYTE_VALUE",
-    "TX_PACKET_LENGTH"
+    "TX_PACKET_LENGTH",
+    "VALUE_BYTES",
+    "RX_SYNC_BYTE_VALUE",
+    "RX_PACKET_LENGTH",
+    "SAMPLE_WORD_BYTES",
+    "sample_to_bytes",
+    "sample_from_bytes",
 ]

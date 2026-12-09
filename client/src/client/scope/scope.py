@@ -33,6 +33,7 @@ class Scope():
         self.capture_done_event = Event()
         self._stop_reading_thread_event = Event()
         self._reset_state()
+        logger.info("Scope initialized")
 
     """Resets the sample and capture state. Only call while the reader thread is stopped."""
     def _reset_state(self) -> None:
@@ -100,10 +101,13 @@ class Scope():
 
             # Store capture samples
             with self._window_lock:
+                logger.info(f"Storing {len(streaming_samples)} streaming samples in the window.")
                 self._window.store([sample.get_float() for sample in streaming_samples])
 
             # The the ui still does not display samples
             if not self.capture_done_event.is_set():
+                logger.info(f"Capture filled: {len(self.capture)}/{self._config.capture_size}")
                 self.capture.extend(capture_samples)
                 if len(self.capture) >= self._config.capture_size:
+                    logger.info("Capture done. Signal set...")
                     self.capture_done_event.set()

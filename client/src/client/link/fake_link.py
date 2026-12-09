@@ -1,8 +1,9 @@
 # Written by Martin. Claude helped with errors
 
-from client.models import SimulationConfiguration, TriggerMode, Sample
-from client.protocol import TX_SYNC_BYTE_VALUE, TX_PACKET_LENGTH, decode_configuration_packet, ConfigurationKeys
-from client.protocol.rx_protocol import RX_PACKET_LENGTH, create_packet
+from client.models import SimulationConfiguration, TriggerMode, Sample, ConfigurationKeys
+from client.protocol import decode_configuration_packet
+from client.protocol.constants import TX_SYNC_BYTE_VALUE, TX_PACKET_LENGTH, RX_PACKET_LENGTH
+from client.protocol.rx_protocol import create_packet
 from client.models.sample import SAMPLE_MIN, SAMPLE_MAX, FRACTION_BITS
 from .link import Link
 import logging
@@ -62,9 +63,9 @@ class FakeLink(Link):
         value = self._config.simulated_amplitude * math.sin(2 * math.pi * self._config.simulated_frequency * t)
 
         if is_capture:
-            self._capture_time += 1 / self._config.simulated_sample_rate
+            self._capture_time += 1 / self._config.sample_rate
         else:
-            self._streaming_time += 1 / self._config.simulated_packet_rate
+            self._streaming_time += self._config.decimation_factor / self._config.sample_rate
 
         self._samples_generated += 1
         return value

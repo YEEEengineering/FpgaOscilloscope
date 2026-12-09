@@ -1,6 +1,10 @@
 from client.models import Sample
+from .constants import RX_SYNC_BYTE_VALUE, RX_PACKET_LENGTH
+from .rx_protocol import decode_packet
+import logging
 
-from .rx_protocol import RX_SYNC_BYTE_VALUE, RX_PACKET_LENGTH, decode_packet
+logger = logging.getLogger(__name__)
+
 
 class PacketReader():
     _buffer : bytearray
@@ -33,7 +37,7 @@ class PacketReader():
                 packet = decode_packet(self._buffer[pos:pos + RX_PACKET_LENGTH])
 
             except ValueError as e:
-                print(f"Error reading packet: {e}. Skipping packet...")
+                logger.log(f"Error reading packet: {e}. Skipping packet...")
                 del self._buffer[:pos + 1]
                 continue
 

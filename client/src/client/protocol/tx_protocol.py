@@ -1,18 +1,6 @@
 # Written by Martin
-from enum import IntEnum
-from client.models import TriggerMode
-
-"""Constants for the protocol"""
-TX_SYNC_BYTE_VALUE = 0xA5
-VALUE_BYTES = 3
-TX_PACKET_LENGTH = 2 + VALUE_BYTES
-
-"""Defines what keys are used for config. These must match those in fpga/config_registers"""
-class ConfigurationKeys(IntEnum):
-    trigger_value = 0x0
-    trigger_mode = 0x1
-    reset = 0x2
-    force_trigger = 0x3
+from client.models import TriggerMode, ConfigurationKeys
+from .constants import TX_SYNC_BYTE_VALUE, TX_PACKET_LENGTH, VALUE_BYTES
 
 """Sets the trigger value. Int must be in the 20bit fixed point format."""
 def create_trigger_value_packet(value: int) -> bytes:
@@ -20,7 +8,7 @@ def create_trigger_value_packet(value: int) -> bytes:
 
 """Sets which edge the trigger fires on"""
 def create_trigger_mode_packet(mode: TriggerMode) -> bytes:
-    return _create_configuration_packet(ConfigurationKeys.trigger_mode, TriggerMode)
+    return _create_configuration_packet(ConfigurationKeys.trigger_mode, mode)
 
 """Resets the FPGA"""
 def create_reset_packet() -> bytes:
