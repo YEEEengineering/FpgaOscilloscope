@@ -97,6 +97,8 @@ ARCHITECTURE rtl OF oscilloscope IS
     SIGNAL c_sample : STD_LOGIC_VECTOR(19 downto 0);
     SIGNAL c_sample_valid : STD_LOGIC;
 
+    -- ADC to AGC
+
 
     -- Intermediate reset signals. Can be set by CPURESETN and the config register
     SIGNAL reset : STD_LOGIC;
