@@ -30,7 +30,7 @@ use IEEE.STD_LOGIC_1164.ALL;
 -- any Xilinx leaf cells in this code.
 --library UNISIM;
 --use UNISIM.VComponents.all;
--- Gain codes
+-- Gain codes (linear (not in db))
 -- 000 = 1
 -- 001 = 2
 -- 010 = 4
@@ -93,7 +93,7 @@ begin
             cs_pga_r <= '0'; -- chip select on PGA goes low
             state    <= SHIFT; -- change state
           elsif atten = '1' then -- req to change gain 
-            shreg    <= Selected_Atten & x"00"; -- 8 bits, placed in the top byte
+            shreg    <= Selected_Atten & x"00"; -- 8 bits placed in the top byte
             bit_cnt  <= 8;  -- POT takes single frame
             cs_pot_r <= '0'; -- chip select low
             state    <= SHIFT; -- change state
@@ -131,7 +131,7 @@ begin
     end if;
   end process;
 
-  -- SCLK and data go to both chips; only the one with CS low listens
+  -- SCLK and data go to both chips. only the one with chip select low listens
   PGA_CLK <= sclk_r;
   POT_CLK <= sclk_r;
   PGA_SI  <= shreg(15);
