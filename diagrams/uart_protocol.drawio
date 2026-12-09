@@ -1,0 +1,70 @@
+<mxfile host="Electron">
+  <diagram name="Sida-1" id="v4pc_nz2lNcYIE4eK6om">
+    <mxGraphModel dx="811" dy="603" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Protocol&lt;/h1&gt;&lt;p&gt;This page describes the protocol which will be used for UART. Everything is send MSB first&lt;/p&gt;" vertex="1">
+          <mxGeometry height="120" width="180" x="20" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="60" width="600" x="40" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-3" edge="1" parent="1" source="U5jQkjMjzDoBd87oKh5q-2" style="endArrow=none;html=1;rounded=0;strokeColor=default;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPadding=0 4;jumpStyle=none;endSize=3;exitX=0.2;exitY=1.008;exitDx=0;exitDy=0;exitPerimeter=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="110" y="230" as="sourcePoint" />
+            <mxPoint x="160" y="180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-4" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;b&gt;TX&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="60" x="30" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-5" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Frame start 1 byte" vertex="1">
+          <mxGeometry height="30" width="70" x="60" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-6" edge="1" parent="1" source="U5jQkjMjzDoBd87oKh5q-2" style="endArrow=none;html=1;rounded=0;strokeColor=default;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPadding=0 4;jumpStyle=none;endSize=3;exitX=0.4;exitY=0.982;exitDx=0;exitDy=0;exitPerimeter=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="230" y="230" as="sourcePoint" />
+            <mxPoint x="280" y="180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-7" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Setting Index 1 byte" vertex="1">
+          <mxGeometry height="30" width="80" x="180" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-9" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Value 3 bytes" vertex="1">
+          <mxGeometry height="30" width="150" x="390" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Frame start" vertex="1">
+          <mxGeometry height="60" width="120" x="40" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Is capture" vertex="1">
+          <mxGeometry height="60" width="120" x="160" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-13" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Always 0xA5" vertex="1">
+          <mxGeometry height="30" width="60" x="60" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-14" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Always 0xA5" vertex="1">
+          <mxGeometry height="30" width="60" x="65" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-16" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Same index as specified in config registers" vertex="1">
+          <mxGeometry height="30" width="100" x="170" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-18" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Signed. Sign only used when setting the trigger level" vertex="1">
+          <mxGeometry height="30" width="195" x="367.5" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-19" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="1 if capture, 0 if streaming" vertex="1">
+          <mxGeometry height="30" width="90" x="170" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Sample 3 bytes" vertex="1">
+          <mxGeometry height="60" width="360" x="280" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-21" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Signed value of 20 bytes. Upper 4 bits are ignored" vertex="1">
+          <mxGeometry height="30" width="195" x="362.5" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="U5jQkjMjzDoBd87oKh5q-22" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;b&gt;RX&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="60" x="40" y="320" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
