@@ -6,8 +6,8 @@ entity trigger_detector is
     port (
         clk              : in  std_logic;
         reset            : in  std_logic;
-        d_sample         : in  std_logic_vector(19 downto 0);
-        d_sample_valid   : in  std_logic;
+        c_sample         : in  std_logic_vector(19 downto 0);
+        c_sample_valid   : in  std_logic;
         trigger_level    : in  std_logic_vector(19 downto 0);
         trigger_mode     : in  std_logic; -- 0 = rising, 1 = falling
         force            : in  std_logic;
@@ -36,14 +36,14 @@ begin
                 force_previous  <= '0';
                 trigger_reg     <= '0';
             else
-                current_value := signed(d_sample);
+                current_value := signed(c_sample);
                 level_value   := signed(trigger_level);
 
                 -- One event per low-to-high transition on force.
                 if force = '1' and force_previous = '0' then
                     trigger_reg <= '1';
 
-                elsif d_sample_valid = '1' then
+                elsif c_sample_valid = '1' then
                     if have_previous = '1' then
                         if trigger_mode = '0' then
                             -- Rising: below threshold -> at/above threshold
