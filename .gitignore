@@ -1,4 +1,45 @@
 *.bkp
+.DS_Store
 *.DS_STORE
+build/
 
+*.cache/
+*.runs/
+*.sim/
+*.hw/
+*.gen/
+*.ip_user_files/
+.Xil/
+NA/
 
+# Logs, journals, backups, temp files
+*.jou
+*.log
+*.str
+*.backup.*
+vivado*.zip
+webtalk*
+usage_statistics_webtalk.*
+*.wdb
+*.pb
+
+# Build outputs (if exported outside .runs)
+*.bit
+*.bin
+*.mcs
+*.prm
+*.ltx
+*.dcp
+
+# Python / uv (client/)
+# uv.lock and .python-version are intentionally committed
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
