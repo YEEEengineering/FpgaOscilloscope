@@ -97,8 +97,22 @@ ARCHITECTURE rtl OF oscilloscope IS
     SIGNAL c_sample : STD_LOGIC_VECTOR(19 downto 0);
     SIGNAL c_sample_valid : STD_LOGIC;
 
+    --ADC to Level converter
+    SIGNAL sample : STD_LOGIC_VECTOR(11 downto 0);
     -- ADC to AGC
-
+    SIGNAL sample : std_logic_vector(11 downto 0);
+    SIGNAL sample_valid : std_logic;
+    -- AGC to level converter
+    SIGNAL sample_val_out : std_logic;
+    SIGNAL range_sel    : range_idx_t;
+    -- AGC to SPI
+    SIGNAL    Selected_Gain  : std_logic_vector(2 downto 0);
+    SIGNAL    Selected_Atten : std_logic_vector(7 downto 0); 
+    SIGNAL    Gain : std_logic;  
+    SIGNAL    atten : std_logic; 
+    SIGNAL    busy : std_logic;
+    -- AGC to LED
+    SIGNAL error : std_logic;  -- big problem
 
     -- Intermediate reset signals. Can be set by CPURESETN and the config register
     SIGNAL reset : STD_LOGIC;
