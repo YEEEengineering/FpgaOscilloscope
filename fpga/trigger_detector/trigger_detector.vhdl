@@ -14,7 +14,7 @@ entity trigger_detector is
         -- From Config Registers
         trigger_level     : in  signed(19 downto 0);
         trigger_mode      : in  std_logic;
-        force             : in  std_logic;
+        force_trigger             : in  std_logic;
 
         -- To Capture FSM
         d_sample          : out signed(19 downto 0);
@@ -31,40 +31,35 @@ architecture rtl of trigger_detector is
     signal trigger_pulse   : std_logic := '0';
 
 begin
-
-    -- Pass samples directly to the Capture FSM.
-    d_sample       <= c_sample;
-    d_sample_valid <= c_sample_valid;
-
     -- Trigger notification.
     trigger_detected <= trigger_pulse;
 
-    process(clk)
+    process(clk, reset)
 
         variable force_rising_edge : boolean;
         variable threshold_crossed : boolean;
 
     begin
 
-        if rising_edge(clk) then
-
-            -- Default: no trigger pulse.
-            trigger_pulse <= '0';
-
-            if reset = '1' then
-
+        if reset = '1' then
                 previous_sample <= (others => '0');
                 have_previous   <= '0';
                 force_previous  <= '0';
                 trigger_pulse   <= '0';
+                d_sample_valid <= '0';
+                
+        elsif rising_edge(clk) then
+            d_sample_valid <= c_sample_valid;
+            d_sample <= c_sample;
 
-            else
+            -- Default: no trigger pulse.
+            trigger_pulse <= '0';
 
                 -- Detect rising edge of force.
                 force_rising_edge :=
-                    (force = '1' and force_previous = '0');
+                    (force_trigger = '1' and force_previous = '0');
 
-                force_previous <= force;
+                force_previous <= force_trigger;
 
                 -- Check threshold crossings only for valid samples.
                 threshold_crossed := false;
@@ -107,9 +102,6 @@ begin
                 end if;
 
             end if;
-
-        end if;
-
     end process;
 
 end architecture rtl;
