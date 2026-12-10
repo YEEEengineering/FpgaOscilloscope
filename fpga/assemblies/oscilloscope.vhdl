@@ -377,7 +377,7 @@ BEGIN
             c_sample_valid => c_sample_valid,
             trigger_level => signed(trigger_level),
             trigger_mode => trigger_mode,
-            force => force_trigger,
+            force_trigger => force_trigger,
             STD_LOGIC_VECTOR(d_sample) => d_sample,
             d_sample_valid => d_sample_valid,
             trigger_detected => trigger_detected
