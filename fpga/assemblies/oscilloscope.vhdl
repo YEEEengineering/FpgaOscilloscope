@@ -1,6 +1,7 @@
 LIBRARY ieee;
 USE ieee.std_logic_1164.ALL;
 USE ieee.numeric_std.ALL;
+USE work.range_pkg.ALL;
 
 ENTITY oscilloscope IS
     PORT (
@@ -14,13 +15,9 @@ ENTITY oscilloscope IS
         UART_TX_OUT : OUT STD_LOGIC;
         UART_RX_IN : IN STD_LOGIC;
 
-        -- To ADC IP
-        XADC_EOC : IN STD_LOGIC;
-        XADC_DRDY : IN STD_LOGIC;
-        XADC_DO : IN STD_LOGIC_VECTOR(15 DOWNTO 0);
-        XADC_DEN : OUT STD_LOGIC;
-        XADC_DADDR : OUT STD_LOGIC_VECTOR(6 DOWNTO 0);
-        XADC_DWE : OUT STD_LOGIC;
+        -- XADC analog input, channel 3
+        vauxp3 : IN STD_LOGIC;
+        vauxn3 : IN STD_LOGIC;
 
         -- Attenuator SPI Signals
         ATTENUATOR_MCLK : OUT STD_LOGIC;
@@ -86,39 +83,70 @@ ARCHITECTURE rtl OF oscilloscope IS
     SIGNAL force_reset_n : STD_LOGIC;
     SIGNAL restart : STD_LOGIC;
 
-    -- Signals XADC interface to level_converted
-    SIGNAL sample : STD_LOGIC_VECTOR(11 DOWNTO 0);
-    SIGNAL sample_valid : STD_LOGIC;
-
     -- Trigger detector to capture FSM
     SIGNAL trigger_detected : STD_LOGIC;
 
-    -- Level converter to trigger detector
-    SIGNAL c_sample : STD_LOGIC_VECTOR(19 downto 0);
-    SIGNAL c_sample_valid : STD_LOGIC;
+    -- ADC to AGC and level converter
+    SIGNAL sample         : STD_LOGIC_VECTOR(11 DOWNTO 0);
+    SIGNAL sample_valid   : STD_LOGIC;
+    SIGNAL adc_timeout    : STD_LOGIC;
 
-    --ADC to Level converter
-    SIGNAL sample : STD_LOGIC_VECTOR(11 downto 0);
-    -- ADC to AGC
-    SIGNAL sample : std_logic_vector(11 downto 0);
-    SIGNAL sample_valid : std_logic;
     -- AGC to level converter
-    SIGNAL sample_val_out : std_logic;
-    SIGNAL range_sel    : range_idx_t;
-    -- AGC to SPI
-    SIGNAL    Selected_Gain  : std_logic_vector(2 downto 0);
-    SIGNAL    Selected_Atten : std_logic_vector(7 downto 0); 
-    SIGNAL    Gain : std_logic;  
-    SIGNAL    atten : std_logic; 
-    SIGNAL    busy : std_logic;
-    -- AGC to LED
-    SIGNAL error : std_logic;  -- big problem
+    SIGNAL sample_val_out : STD_LOGIC;
+    SIGNAL range_sel      : range_idx_t;
+
+    -- AGC <-> SPI
+    SIGNAL Selected_Gain  : STD_LOGIC_VECTOR(2 DOWNTO 0);
+    SIGNAL Selected_Atten : STD_LOGIC_VECTOR(7 DOWNTO 0);
+    SIGNAL Gain           : STD_LOGIC;
+    SIGNAL atten          : STD_LOGIC;
+    SIGNAL busy           : STD_LOGIC;
+
+    -- AGC stat
+    SIGNAL error          : STD_LOGIC; -- connecto a LED for eRror
+
+    -- Level converter to trigger detector
+    SIGNAL c_sample       : STD_LOGIC_VECTOR(19 DOWNTO 0);
+    SIGNAL c_sample_valid : STD_LOGIC;
+    SIGNAL clip           : STD_LOGIC; -- Martin connecto to an LED if you want but no necessary
 
     -- Intermediate reset signals. Can be set by CPURESETN and the config register
     SIGNAL reset : STD_LOGIC;
     SIGNAL reset_n : STD_LOGIC;
-BEGIN
 
+    -- Internal XADC signals
+    SIGNAL XADC_EOC   : STD_LOGIC;
+    SIGNAL XADC_DRDY  : STD_LOGIC;
+    SIGNAL XADC_DO    : STD_LOGIC_VECTOR(15 DOWNTO 0);
+    SIGNAL XADC_DEN   : STD_LOGIC;
+    SIGNAL XADC_DADDR : STD_LOGIC_VECTOR(6 DOWNTO 0);
+    SIGNAL XADC_DWE   : STD_LOGIC;
+
+    COMPONENT xadc_wiz_0 IS
+    PORT (
+        daddr_in    : IN STD_LOGIC_VECTOR(6 DOWNTO 0);
+        dclk_in     : IN STD_LOGIC;
+        den_in      : IN STD_LOGIC;
+        di_in       : IN STD_LOGIC_VECTOR(15 DOWNTO 0);
+        dwe_in      : IN STD_LOGIC;
+        reset_in    : IN STD_LOGIC;
+
+        vp_in       : IN STD_LOGIC;
+        vn_in       : IN STD_LOGIC;
+        vauxp3      : IN STD_LOGIC;
+        vauxn3      : IN STD_LOGIC;
+
+        busy_out    : OUT STD_LOGIC;
+        channel_out : OUT STD_LOGIC_VECTOR(4 DOWNTO 0);
+        do_out      : OUT STD_LOGIC_VECTOR(15 DOWNTO 0);
+        drdy_out    : OUT STD_LOGIC;
+        eoc_out     : OUT STD_LOGIC;
+        eos_out     : OUT STD_LOGIC;
+        alarm_out   : OUT STD_LOGIC
+    );
+END COMPONENT;
+BEGIN
+    restart <= '0';
     reset <= NOT reset_n;
     reset_n <= CPU_RESETN and force_reset_n;
 
@@ -129,6 +157,51 @@ BEGIN
     -- Valid MUX
     uart_tx_data_valid <= dumping_data_valid WHEN capture_done = '1' ELSE
         streaming_data_valid;
+
+
+    AGC_inst : ENTITY work.AGC
+        PORT MAP(
+            clk_100mhz     => CLK100MHZ,
+            reset          => reset,
+            sample         => sample,          -- raw XADC code
+            sample_valid   => sample_valid,    -- from the XADC interface
+            sample_val_out => sample_val_out,  -- gated, to the level converter
+            range_sel      => range_sel,
+            error          => error,
+            Selected_Gain  => Selected_Gain,
+            Selected_Atten => Selected_Atten,
+            Gain           => Gain,
+            atten          => atten,
+            busy           => busy
+        );
+
+    SPI_inst : ENTITY work.SPI_PGA_ATT
+        PORT MAP(
+            clk            => CLK100MHZ,
+            PGA_CLK        => GAIN_CONTROLLER_MCLK,   -- PGA = gain controller
+            PGA_CS         => GAIN_CONTROLLER_CS,
+            PGA_SI         => GAIN_CONTROLLER_DATA,
+            POT_CLK        => ATTENUATOR_MCLK,        -- pot = attenuator
+            POT_CS         => ATTENUATOR_CS,
+            POT_SI         => ATTENUATOR_DATA,
+            Selected_Gain  => Selected_Gain,
+            Selected_Atten => Selected_Atten,
+            Gain           => Gain,
+            atten          => atten,
+            busy           => busy
+        );
+
+    LC_inst : ENTITY work.Level_Converter
+        PORT MAP(
+            clk_100mhz       => CLK100MHZ,
+            reset            => reset,
+            sample           => sample,          -- raw ADC code, same as the AGC
+            range_sel        => range_sel,       -- from the AGC
+            sample_valid     => sample_val_out,  -- from the AGC, NOT the XADC
+            Sample_out       => c_sample,        -- to the trigger detector
+            Sample_out_valid => c_sample_valid,
+            clip             => clip
+        );
 
     ram_inst : ENTITY work.ram
         GENERIC MAP(
@@ -203,6 +276,20 @@ BEGIN
             ready => uart_tx_data_ready
         );
 
+    uart_rx_inst : ENTITY work.uart_rx
+        GENERIC MAP(
+            CLK_FREQ => CLK_FREQ,
+            BAUDRATE => BAUDRATE
+        )
+        PORT MAP(
+            clk => CLK100MHZ,
+            reset_n => reset_n,
+            rx => UART_RX_IN,
+            rx_data => rx_byte,
+            rx_data_valid => rx_byte_valid,
+            framing_error => OPEN
+        );
+
     capture_fsm_inst : ENTITY work.capture_fsm
         GENERIC MAP(
             ADDR_BITS => RAM_ADDRESS_WIDTH
@@ -231,13 +318,36 @@ BEGIN
         )
         PORT MAP(
             clk => CLK100MHZ,
-            reset_n => reset_n,
+            reset_n => CPU_RESETN,
             rx_byte => rx_byte,
             rx_byte_valid => rx_byte_valid,
             trigger_mode => trigger_mode,
             trigger_level => trigger_level,
             force_trigger => force_trigger,
             force_reset_n => force_reset_n
+        );
+
+    xadc_inst : xadc_wiz_0
+        PORT MAP (
+            daddr_in    => XADC_DADDR,
+            dclk_in     => CLK100MHZ,
+            den_in      => XADC_DEN,
+            di_in       => (OTHERS => '0'),
+            dwe_in      => XADC_DWE,
+            reset_in    => reset,
+
+            vp_in       => '0',
+            vn_in       => '0',
+            vauxp3      => vauxp3,
+            vauxn3      => vauxn3,
+
+            busy_out    => OPEN,
+            channel_out => OPEN,
+            do_out      => XADC_DO,
+            drdy_out    => XADC_DRDY,
+            eoc_out     => XADC_EOC,
+            eos_out     => OPEN,
+            alarm_out   => OPEN
         );
 
     adc_interface_inst : ENTITY work.adc_interface
@@ -254,21 +364,24 @@ BEGIN
             daddr => XADC_DADDR,
             dwe => XADC_DWE,
             sample => sample,
-            sample_valid => sample_valid
+            sample_valid => sample_valid,
+            reader_busy   => OPEN,
+            error_timeout => adc_timeout
         );
 
     trigger_detector_inst : ENTITY work.trigger_detector
         port map (
             clk => CLK100MHZ,
             reset => reset,
-            c_sample => c_sample,
+            c_sample => signed(c_sample),
             c_sample_valid => c_sample_valid,
-            trigger_level => trigger_level,
+            trigger_level => signed(trigger_level),
             trigger_mode => trigger_mode,
             force => force_trigger,
-            trigger_detected => trigger_detected,
+            STD_LOGIC_VECTOR(d_sample) => d_sample,
+            d_sample_valid => d_sample_valid,
+            trigger_detected => trigger_detected
         );
 
-    trigger_detector : ENTITY work.trigger_d
 
 END ARCHITECTURE rtl;

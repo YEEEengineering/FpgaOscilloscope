@@ -1,5 +1,4 @@
 [libraries]
 xil_defaultlib.files = [
-  "**/*.vhdl",
-  "*.vhdl",
+  "*/*.vhdl",
 ]
