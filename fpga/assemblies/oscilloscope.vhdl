@@ -248,6 +248,20 @@ BEGIN
             ready => uart_tx_data_ready
         );
 
+    uart_rx_inst : ENTITY work.uart_rx
+        GENERIC MAP(
+            CLK_FREQ => CLK_FREQ,
+            BAUDRATE => BAUDRATE
+        )
+        PORT MAP(
+            clk => CLK100MHZ,
+            reset_n => reset_n,
+            rx => UART_RX_IN,
+            rx_data => rx_byte,
+            rx_data_valid => rx_byte_valid,
+            framing_error => OPEN
+        );
+
     capture_fsm_inst : ENTITY work.capture_fsm
         GENERIC MAP(
             ADDR_BITS => RAM_ADDRESS_WIDTH
@@ -306,11 +320,13 @@ BEGIN
         port map (
             clk => CLK100MHZ,
             reset => reset,
-            c_sample => c_sample,
+            c_sample => signed(c_sample),
             c_sample_valid => c_sample_valid,
-            trigger_level => trigger_level,
+            trigger_level => signed(trigger_level),
             trigger_mode => trigger_mode,
             force => force_trigger,
+            STD_LOGIC_VECTOR(d_sample) => d_sample,
+            d_sample_valid => d_sample_valid,
             trigger_detected => trigger_detected
         );
 
