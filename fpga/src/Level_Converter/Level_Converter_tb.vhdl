@@ -9,7 +9,17 @@ architecture s of tb_level_converter is
   constant V : t_arr := ((3654,0),(786,0),(2220,0),(0,0),(4095,0),(4095,2),(0,2),(3000,1));
 begin
   clk <= not clk after 5 ns;
-  dut: entity work.Level_Converter port map(clk,rst,smp,sv,rs,so,sov,cl);
+  dut: entity work.Level_Converter
+    port map (
+      clk_100mhz => clk,
+      reset => rst,
+      sample => smp,
+      range_sel => rs,
+      sample_valid => sv,
+      Sample_out => so,
+      Sample_out_valid => sov,
+      clip => cl
+    );
   process begin
     wait for 20 ns; wait until rising_edge(clk); rst <= '0';
     for i in V'range loop smp <= std_logic_vector(to_unsigned(V(i).c,12)); rs <= V(i).r; sv <= '1'; wait until rising_edge(clk); end loop;
