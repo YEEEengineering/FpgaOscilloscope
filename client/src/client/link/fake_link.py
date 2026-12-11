@@ -4,10 +4,10 @@ from client.models import SimulationConfiguration, TriggerMode, Sample, Configur
 from client.protocol import decode_configuration_packet
 from client.protocol.constants import TX_SYNC_BYTE_VALUE, TX_PACKET_LENGTH, RX_PACKET_LENGTH
 from client.protocol.rx_protocol import create_packet
-from client.models.sample import SAMPLE_MIN, SAMPLE_MAX, FRACTION_BITS
 from .link import Link
 import logging
 import math
+import time
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +45,8 @@ class FakeLink(Link):
     def read(self, max_bytes: int) -> bytes:
         max_number_of_packets = max_bytes // RX_PACKET_LENGTH
         packets = []
+        streaming_samples = 0
+        start_time = time.monotonic()
 
         while len(packets) < max_number_of_packets:
             if self._capture_triggered and self._capture_samples_sent < self._config.capture_size:
@@ -54,9 +56,21 @@ class FakeLink(Link):
                     self._capture_triggered = False
             else:
                 sample = Sample.from_float(self._next_sine_value(is_capture=False), is_capture=False)
+                streaming_samples += 1
             packets.append(sample)
 
-        return b"".join(create_packet(sample) for sample in packets)
+        data = b"".join(create_packet(sample) for sample in packets)
+
+        # Only streaming samples are paced. Captures are sent as fast as possible
+        streaming_rate = self._config.sample_rate / self._config.decimation_factor
+        time_passed = time.monotonic() - start_time
+        remaining_time = streaming_samples / streaming_rate - time_passed
+
+        # If we are too fast, sleep before returning
+        if remaining_time > 0:
+            time.sleep(remaining_time)
+
+        return data
 
     def _next_sine_value(self, is_capture: bool) -> float:
         t = self._capture_time if is_capture else self._streaming_time
