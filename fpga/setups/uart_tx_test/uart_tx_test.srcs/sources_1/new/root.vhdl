@@ -6,7 +6,7 @@ use IEEE.numeric_std.all;
 entity root is
     Port ( CLK100MHZ : in STD_LOGIC;
            CPU_RESETN : in STD_LOGIC;
-           JA_UART : out STD_LOGIC;
+           UART_TX_OUT : out STD_LOGIC;
            BTNL : in STD_LOGIC;
            BTNR : in STD_LOGIC
            );
@@ -20,13 +20,13 @@ constant message1 : string := "Hello from group 2!";
 constant message2 : string := "We are the best!   ";
 
     begin
-    wrapper_inst : entity work.uart_tx
+    uart_tx_inst : entity work.uart_tx
     port map (
         data => data,
         valid => valid,
         clk => CLK100MHZ,
         reset_n => CPU_RESETN,
-        tx => JA_UART,
+        tx => UART_TX_OUT,
         ready => ready
     );
     

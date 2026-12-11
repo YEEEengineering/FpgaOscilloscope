@@ -27,7 +27,16 @@ ENTITY oscilloscope IS
         -- Gain Controller SPI Signals
         GAIN_CONTROLLER_MCLK : OUT STD_LOGIC;
         GAIN_CONTROLLER_CS : OUT STD_LOGIC;
-        GAIN_CONTROLLER_DATA : OUT STD_LOGIC
+        GAIN_CONTROLLER_DATA : OUT STD_LOGIC;
+        
+        -- Error signals to leds
+        FRAMING_ERROR_LED : OUT STD_LOGIC;
+        AGC_ERROR_LED : OUT STD_LOGIC;
+        TRIGGER_MODE_LED : OUT STD_LOGIC;
+        CLIPPING_LED : OUT STD_LOGIC;
+        
+        -- Trigger level. The 13 most significant bits of trigger level
+        TRIGGER_LEVEL_LEDS : OUT STD_LOGIC_VECTOR(11 downto 0)
     );
 END ENTITY oscilloscope;
 
@@ -102,13 +111,9 @@ ARCHITECTURE rtl OF oscilloscope IS
     SIGNAL atten          : STD_LOGIC;
     SIGNAL busy           : STD_LOGIC;
 
-    -- AGC stat
-    SIGNAL error          : STD_LOGIC; -- connecto a LED for eRror
-
     -- Level converter to trigger detector
     SIGNAL c_sample       : STD_LOGIC_VECTOR(19 DOWNTO 0);
     SIGNAL c_sample_valid : STD_LOGIC;
-    SIGNAL clip           : STD_LOGIC; -- Martin connecto to an LED if you want but no necessary
 
     -- Intermediate reset signals. Can be set by CPURESETN and the config register
     SIGNAL reset : STD_LOGIC;
@@ -151,12 +156,14 @@ BEGIN
     reset_n <= CPU_RESETN and force_reset_n;
 
     -- Data MUX
-    uart_tx_data <= dumping_data WHEN capture_done = '1' ELSE
-        streaming_data;
+    uart_tx_data <= dumping_data WHEN capture_done = '1' ELSE streaming_data;
 
     -- Valid MUX
-    uart_tx_data_valid <= dumping_data_valid WHEN capture_done = '1' ELSE
-        streaming_data_valid;
+    uart_tx_data_valid <= dumping_data_valid WHEN capture_done = '1' ELSE streaming_data_valid;
+    
+    TRIGGER_MODE_LED <= trigger_mode;
+    TRIGGER_LEVEL_LEDS <= trigger_level(19 downto 8);
+    
 
 
     AGC_inst : ENTITY work.AGC
@@ -167,7 +174,7 @@ BEGIN
             sample_valid   => sample_valid,    -- from the XADC interface
             sample_val_out => sample_val_out,  -- gated, to the level converter
             range_sel      => range_sel,
-            error          => error,
+            error          => AGC_ERROR_LED,
             Selected_Gain  => Selected_Gain,
             Selected_Atten => Selected_Atten,
             Gain           => Gain,
@@ -200,7 +207,7 @@ BEGIN
             sample_valid     => sample_val_out,  -- from the AGC, NOT the XADC
             Sample_out       => c_sample,        -- to the trigger detector
             Sample_out_valid => c_sample_valid,
-            clip             => clip
+            clip             => CLIPPING_LED
         );
 
     ram_inst : ENTITY work.ram
@@ -287,7 +294,7 @@ BEGIN
             rx => UART_RX_IN,
             rx_data => rx_byte,
             rx_data_valid => rx_byte_valid,
-            framing_error => OPEN
+            framing_error => FRAMING_ERROR_LED
         );
 
     capture_fsm_inst : ENTITY work.capture_fsm
