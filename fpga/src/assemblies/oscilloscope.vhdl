@@ -164,7 +164,7 @@ BEGIN
     uart_tx_data_valid <= dumping_data_valid WHEN capture_done = '1' ELSE streaming_data_valid;
     
     TRIGGER_MODE_LED <= trigger_mode;
-    TRIGGER_LEVEL_LEDS <= trigger_level(19 downto 8);
+    TRIGGER_LEVEL_LEDS <= trigger_level(19 downto 9);
     TRIGGER_ENABLED_LED <= trigger_enabled;
 
 
