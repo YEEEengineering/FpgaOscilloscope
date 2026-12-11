@@ -313,7 +313,7 @@ BEGIN
             reset => reset,
             d_sample => d_sample,
             d_sample_valid => d_sample_valid,
-            trigger_detected => OPEN,
+            trigger_detected => '0',
             restart => restart,
             force_trigger => force_trigger,
             dump_done => dump_done,
