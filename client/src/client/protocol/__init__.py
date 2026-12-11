@@ -6,6 +6,7 @@ from .tx_protocol import (
     TriggerMode,
     decode_configuration_packet,
     ConfigurationKeys,
+    create_trigger_enabled_packet
 )
 from .constants import (
     TX_SYNC_BYTE_VALUE,
@@ -34,4 +35,5 @@ __all__ = [
     "SAMPLE_WORD_BYTES",
     "sample_to_bytes",
     "sample_from_bytes",
+    "create_trigger_enabled_packet"
 ]

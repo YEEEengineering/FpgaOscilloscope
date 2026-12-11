@@ -37,7 +37,7 @@ class PacketReader():
                 packet = decode_packet(self._buffer[pos:pos + RX_PACKET_LENGTH])
 
             except ValueError as e:
-                logger.log(f"Error reading packet: {e}. Skipping packet...")
+                logger.warning(f"Error reading packet: {e}. Skipping packet...")
                 del self._buffer[:pos + 1]
                 continue
 

@@ -3,7 +3,7 @@ from pydantic import BaseModel
 class ClientConfiguration(BaseModel):
     # UART settings
     port : str = "/dev/tty.usbserial-0001"
-    baudrate : int = 115200
+    baudrate : int = 921600
     timeout : float = 0.1
 
     # Window configuration for the scope. How many samples to display
