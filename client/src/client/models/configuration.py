@@ -16,7 +16,7 @@ class ClientConfiguration(BaseModel):
     capture_size : int = 2**15
 
     # Rate the capture samples are taken at (samples per second)
-    sample_rate : int = 100_000
+    sample_rate : int = 1_000_000_000
 
     # Decimation factor set on the fpga
-    decimation_factor : int = 4
+    decimation_factor : int = 512
