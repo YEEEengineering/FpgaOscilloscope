@@ -15,6 +15,7 @@ entity trigger_detector is
         trigger_level     : in  signed(19 downto 0);
         trigger_mode      : in  std_logic;
         force_trigger             : in  std_logic;
+        trigger_enabled : in std_logic;
 
         -- To Capture FSM
         d_sample          : out signed(19 downto 0);

@@ -12,12 +12,19 @@ entity config_registers is
         reset_n : in std_logic;
         rx_byte : in std_logic_vector (7 downto 0);
         rx_byte_valid : in std_logic;
+        
         -- 0 if rising, 1 if falling
         trigger_mode : out std_logic;
+        
         -- The current trigger level. Set using the 20bit fixed point format.
         trigger_level : out std_logic_vector(19 downto 0);
+        
+        -- Enabling or disabling the trigger detector
+        trigger_enabled : out std_logic;
+        
         -- Set for one clock edge when a force message has been received
         force_trigger : out std_logic;
+
         -- Signal for the force reset
         force_reset_n : out std_logic
     );
@@ -38,6 +45,9 @@ begin
     begin
         if reset_n = '0' then
             current_state <= waiting_for_frame;
+            trigger_mode <= '0';
+            trigger_level <= x"00000";
+            trigger_enabled <= '1';
             force_trigger <= '0';
             force_reset_n <= '1';
 
@@ -75,6 +85,9 @@ begin
                             -- Force trigger
                             when x"03" =>
                                 force_trigger <= '1';
+                            
+                            when x"04" =>
+                                trigger_enabled <= received_bytes_array(3)(0);
 
                             when others =>
                                 null;

@@ -34,9 +34,10 @@ ENTITY oscilloscope IS
         AGC_ERROR_LED : OUT STD_LOGIC;
         TRIGGER_MODE_LED : OUT STD_LOGIC;
         CLIPPING_LED : OUT STD_LOGIC;
+        TRIGGER_ENABLED_LED : OUT STD_LOGIC;
         
-        -- Trigger level. The 13 most significant bits of trigger level
-        TRIGGER_LEVEL_LEDS : OUT STD_LOGIC_VECTOR(11 downto 0)
+        -- Trigger level. The 11 most significant bits of trigger level
+        TRIGGER_LEVEL_LEDS : OUT STD_LOGIC_VECTOR(10 downto 0)
     );
 END ENTITY oscilloscope;
 
@@ -88,6 +89,7 @@ ARCHITECTURE rtl OF oscilloscope IS
     -- Config registers outputs
     SIGNAL trigger_mode : STD_LOGIC;
     SIGNAL trigger_level : STD_LOGIC_VECTOR(19 DOWNTO 0);
+    SIGNAL trigger_enabled : STD_LOGIC;
     SIGNAL force_trigger : STD_LOGIC;
     SIGNAL force_reset_n : STD_LOGIC;
     SIGNAL restart : STD_LOGIC;
@@ -163,7 +165,7 @@ BEGIN
     
     TRIGGER_MODE_LED <= trigger_mode;
     TRIGGER_LEVEL_LEDS <= trigger_level(19 downto 8);
-    
+    TRIGGER_ENABLED_LED <= trigger_enabled;
 
 
     AGC_inst : ENTITY work.AGC
@@ -331,7 +333,8 @@ BEGIN
             trigger_mode => trigger_mode,
             trigger_level => trigger_level,
             force_trigger => force_trigger,
-            force_reset_n => force_reset_n
+            force_reset_n => force_reset_n,
+            trigger_enabled => trigger_enabled
         );
 
     xadc_inst : xadc_wiz_0
@@ -387,7 +390,8 @@ BEGIN
             force_trigger => force_trigger,
             STD_LOGIC_VECTOR(d_sample) => d_sample,
             d_sample_valid => d_sample_valid,
-            trigger_detected => trigger_detected
+            trigger_detected => trigger_detected,
+            trigger_enabled => trigger_enabled
         );
 
 
