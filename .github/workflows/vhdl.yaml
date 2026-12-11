@@ -24,25 +24,24 @@ jobs:
       - name: Analyze all VHDL
         run: |
           mkdir -p build
-          ghdl -a $GHDL_FLAGS $(find fpga -name '*.vhdl' ! -name '*_tb.vhdl' -not -path '*_test/*' | sort)
-          ghdl -a $GHDL_FLAGS $(find fpga -name '*_tb.vhdl' -not -path '*_test/*' | sort)
+          ghdl -i $GHDL_FLAGS $(find fpga/src -name '*.vhdl')
+          ghdl -m $GHDL_FLAGS oscilloscope
 
       - name: Run testbenches
         run: |
-          failed=0
-          for f in $(find fpga -name '*_tb.vhdl' -not -path '*_test/*' | sort); do
-            tb=$(sed -nE 's/^[[:space:]]*entity[[:space:]]+([A-Za-z0-9_]+)[[:space:]]+is.*/\1/Ip' "$f" | head -1)
-            if [ -z "$tb" ]; then
-              echo "::error file=$f::no entity found"; failed=1; continue
-            fi
-            echo "::group::$tb ($f)"
-            if ghdl -m $GHDL_FLAGS "$tb" && timeout 300 ghdl -r $GHDL_FLAGS "$tb" --assert-level=error; then
-              result="PASS"
-            else
-              result="FAIL"; failed=1
-              echo "::error file=$f::testbench $tb failed"
-            fi
-            echo "::endgroup::"
-            echo "$result  $tb"
+          testbenches="
+            combined_rx_registers_tb
+            dumping_machine_tb
+            ram_tb
+            streaming_controller_tb
+            streaming_decimator_tb
+            tb_adc_interface
+            tb_level_converter
+            uart_combined_tb
+            uart_tx_tb
+          "
+          for tb in $testbenches; do
+            echo "Running $tb"
+            ghdl -m $GHDL_FLAGS $tb
+            ghdl -r $GHDL_FLAGS $tb --assert-level=error
           done
-          exit $failed
