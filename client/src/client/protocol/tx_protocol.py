@@ -18,6 +18,9 @@ def create_reset_packet() -> bytes:
 def create_force_trigger_packet() -> bytes:
     return _create_configuration_packet(ConfigurationKeys.force_trigger, 0)
 
+def create_trigger_enabled_packet(value: bool) -> bytes:
+    return _create_configuration_packet(ConfigurationKeys.trigger_enabled, int(value))
+
 """Method for creating the configuration packet"""
 def _create_configuration_packet(key: ConfigurationKeys, value: int) -> bytes:
     return bytes([TX_SYNC_BYTE_VALUE, key]) + value.to_bytes(VALUE_BYTES, "big", signed=True)

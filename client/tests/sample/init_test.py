@@ -19,6 +19,7 @@ def test_ui_and_scope():
     scope.set_trigger_mode(TriggerMode.rising)
     scope.set_trigger_mode(TriggerMode.falling)
     scope.set_trigger_value(1)
+    scope.set_trigger_enabled(False)
     scope.force_trigger()
     window._update()
     scope.release_trigger()

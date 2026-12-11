@@ -34,6 +34,7 @@ class MainPage(QtWidgets.QWidget):
         # Buttons
         self.force_reset_button = QtWidgets.QPushButton("Force reset")
         self.force_trigger_button = QtWidgets.QPushButton("Force trigger")
+        self.trigger_enabled_box = QtWidgets.QCheckBox("Enable trigger")
         self.release_trigger_button = QtWidgets.QPushButton("Release trigger")
         self.release_trigger_button.setEnabled(False)
 
@@ -60,6 +61,7 @@ class MainPage(QtWidgets.QWidget):
         self.control_panel.addWidget(self.trigger_level_input)
         self.control_panel.addStretch()
         self.control_panel.addWidget(self.release_trigger_button)
+        self.control_panel.addWidget(self.trigger_enabled_box)
 
         self.main_layout = QtWidgets.QVBoxLayout(self)
         self.main_layout.addWidget(self.plot, stretch=1)
@@ -71,6 +73,7 @@ class MainPage(QtWidgets.QWidget):
         self.rising_trigger_radio_button.toggled.connect(self._update_trigger_mode)
         self.trigger_level_input.editingFinished.connect(self._update_trigger_value)
         self.release_trigger_button.clicked.connect(self._release_trigger)
+        self.trigger_enabled_box.checkStateChanged.connect(self._update_trigger_enabled)
 
         # Update timer
         self.timer = QtCore.QTimer()
@@ -100,6 +103,11 @@ class MainPage(QtWidgets.QWidget):
         mode = TriggerMode.rising if self.rising_trigger_radio_button.isChecked() else TriggerMode.falling
         logger.info(f"Trigger mode set to {mode.name}")
         self._scope.set_trigger_mode(mode)
+
+    def _update_trigger_enabled(self):
+        enabled = self.trigger_enabled_box.isChecked()
+        logger.info(f"Trigger enabled set to {enabled}")
+        self._scope.set_trigger_enabled(enabled)
     
     def _update(self):
         # If we are done receiving a capture

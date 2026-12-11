@@ -6,3 +6,4 @@ class ConfigurationKeys(IntEnum):
     trigger_mode = 0x1
     reset = 0x2
     force_trigger = 0x3
+    trigger_enabled = 0x4

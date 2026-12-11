@@ -1,5 +1,5 @@
 # Written by Martin
-from client.protocol import PacketReader, TriggerMode, create_force_trigger_packet, create_reset_packet, create_trigger_value_packet, create_trigger_mode_packet
+from client.protocol import PacketReader, TriggerMode, create_force_trigger_packet, create_reset_packet, create_trigger_value_packet, create_trigger_mode_packet, create_trigger_enabled_packet
 from client.link import Link
 from client.models import ClientConfiguration, Sample
 from .ring_buffer import FloatRingBuffer
@@ -64,6 +64,10 @@ class Scope():
         packet = create_trigger_value_packet(value)
         self._link.write(packet)
 
+    def set_trigger_enabled(self, value: bool):
+        packet = create_trigger_enabled_packet(value)
+        self._link.write(packet)
+
     """Force reset on the fpga and the oscilloscope"""
     def reset(self):
         # Stop the reading thread
@@ -101,7 +105,6 @@ class Scope():
 
             # Store capture samples
             with self._window_lock:
-                logger.info(f"Storing {len(streaming_samples)} streaming samples in the window.")
                 self._window.store([sample.get_float() for sample in streaming_samples])
 
             # The the ui still does not display samples
