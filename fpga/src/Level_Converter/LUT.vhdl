@@ -3,7 +3,7 @@
 -- Engineer: Niclas Collard
 ----------------------------------------------------------------------------------
 -- range_pkg  (file: LUT.vhdl)
--- Calibration table for the scope front end: 8 ranges, 1 dB apart.
+-- Calibration table for the scope front end: 8 ranges
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use ieee.numeric_std.all;
@@ -14,7 +14,6 @@ package range_pkg is
     subtype range_idx_t is natural range 0 to N_RANGES - 1;
 
     -- Output format: signed 20 bit, input volts with 16 fractional bits.
-    -- Range +/-8 V, LSB = 15.26 uV.
     constant OUT_W     : natural := 20;
     constant OUT_FRAC  : natural := 16;
     constant COEF_W    : natural := 24;  -- unsigned, 16 fractional bits
@@ -36,17 +35,17 @@ package range_pkg is
 
     type range_table_t is array (range_idx_t) of range_t;
 
-    -- Index 0 = most sensitive. Each step is about 1 dB less gain.
+    -- Index 0 = most sensitive.
     constant RANGE_TABLE : range_table_t := (
         --     pot      PGA       zero      coef                         gain    max input
-        0 => (x"FF", PGA_G2, ZERO_G2, to_unsigned(2995931, COEF_W)),  -- 0.700   1.31 Vpp  measured
-        1 => (x"E3", PGA_G2, ZERO_G2, to_unsigned(3357876, COEF_W)),  -- 0.625   1.47 Vpp  MODEL
-        2 => (x"CA", PGA_G2, ZERO_G2, to_unsigned(3763518, COEF_W)),  -- 0.557   1.64 Vpp  MODEL
-        3 => (x"B3", PGA_G2, ZERO_G2, to_unsigned(4234090, COEF_W)),  -- 0.495   1.85 Vpp  MODEL
-        4 => (x"9F", PGA_G2, ZERO_G2, to_unsigned(4750605, COEF_W)),  -- 0.441   2.08 Vpp  MODEL
-        5 => (x"8D", PGA_G2, ZERO_G2, to_unsigned(5336504, COEF_W)),  -- 0.393   2.33 Vpp  MODEL
-        6 => (x"FF", PGA_G1, ZERO_G1, to_unsigned(5957818, COEF_W)),  -- 0.352   2.68 Vpp  measured
-        7 => (x"E2", PGA_G1, ZERO_G1, to_unsigned(6706508, COEF_W))   -- 0.313   3.02 Vpp  MODEL
+        0 => (x"FF", PGA_G2, to_unsigned(2236, 12), to_unsigned(1436405, COEF_W)),  -- 1.460  (546)   0.62 Vpp  remeassure????
+        1 => (x"E3", PGA_G2, to_unsigned(2236, 12), to_unsigned(1632025, COEF_W)),  -- 1.285  546 mV  0.71 Vpp  measured
+        2 => (x"CA", PGA_G2, to_unsigned(2228, 12), to_unsigned(1839607, COEF_W)),  -- 1.140  544 mV  0.80 Vpp  measured
+        3 => (x"B3", PGA_G2, to_unsigned(2212, 12), to_unsigned(2076388, COEF_W)),  -- 1.010  540 mV  0.91 Vpp  measured
+        4 => (x"9F", PGA_G2, to_unsigned(2228, 12), to_unsigned(2330169, COEF_W)),  -- 0.900  544 mV  1.01 Vpp  measured
+        5 => (x"8D", PGA_G2, to_unsigned(2228, 12), to_unsigned(2621440, COEF_W)),  -- 0.800  544 mV  1.14 Vpp  measured
+        6 => (x"FF", PGA_G1, to_unsigned(2179, 12), to_unsigned(2872811, COEF_W)),  -- 0.730  532 mV  1.28 Vpp  measured
+        7 => (x"E2", PGA_G1, to_unsigned(2163, 12), to_unsigned(3276800, COEF_W))   -- 0.640  528 mV  1.47 Vpp  measured
     );
 
 end package range_pkg;
