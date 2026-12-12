@@ -10,13 +10,13 @@ class ClientConfiguration(BaseModel):
     window_size : int = 25_000
 
     # How many samples to read for each loop in the Scope
-    batch_size : int = 1000
+    batch_size : int = 200
 
     # How large a capture is
     capture_size : int = 2**15
 
     # Rate the capture samples are taken at (samples per second)
-    sample_rate : int = 1_000_000_000
+    sample_rate : int = 1_000_000
 
     # Decimation factor set on the fpga
     decimation_factor : int = 512
