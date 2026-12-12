@@ -31,41 +31,61 @@ class MainPage(QtWidgets.QWidget):
         self.plot.setLimits(yMin=y_min, yMax=y_max)
         self.plot.enableAutoRange(x=True, y=False)
 
-        # Buttons
-        self.force_reset_button = QtWidgets.QPushButton("Force reset")
-        self.force_trigger_button = QtWidgets.QPushButton("Force trigger")
+        # Trigger widgets
         self.trigger_enabled_box = QtWidgets.QCheckBox("Enable trigger")
-        self.release_trigger_button = QtWidgets.QPushButton("Release trigger")
-        self.release_trigger_button.setEnabled(False)
-
-        # Radio buttons for triggers
         self.rising_trigger_radio_button = QtWidgets.QRadioButton("Rising trigger")
         self.falling_trigger_radio_button = QtWidgets.QRadioButton("Falling trigger")
         self.trigger_mode_group = QtWidgets.QButtonGroup()
         self.trigger_mode_group.addButton(self.rising_trigger_radio_button)
         self.trigger_mode_group.addButton(self.falling_trigger_radio_button)
+        self.trigger_level_input = QtWidgets.QDoubleSpinBox()
 
-        # Input field for trigger value (20 bit fixed point signed integer)
-        self.trigger_level_input = QtWidgets.QSpinBox()
+        # TODO: Add correct range here and double check the trigger level calc
         self.trigger_level_input.setRange(-8, 8)
 
-        # Layout
-        self.control_panel = QtWidgets.QHBoxLayout()
+        # Display setting widgets
+        self.automatic_resize_y_check = QtWidgets.QCheckBox("Automatic resize Y")
+        self.automatic_resize_x_check = QtWidgets.QCheckBox("Automatic resize X")
+        self.manual_x_mode_value = QtWidgets.QDoubleSpinBox()
+        self.manual_x_mode_value.setRange(0.0000001, (self._config.sample_rate / self._config.decimation_factor) / self._config.batch_size)
+
+        # Action button widgets
+        self.force_reset_button = QtWidgets.QPushButton("Force reset")
+        self.force_trigger_button = QtWidgets.QPushButton("Force trigger")
+        self.release_trigger_button = QtWidgets.QPushButton("Release trigger")
+        self.release_trigger_button.setEnabled(False)
+
+
+        # Layout for the control panel
+        control_widget = QtWidgets.QWidget()
+        self.control_panel = QtWidgets.QVBoxLayout(control_widget)
+
+        # Widget for trigger settings
+        trigger_box_widget = QtWidgets.QGroupBox("Trigger")
+        trigger_layout = QtWidgets.QVBoxLayout(trigger_box_widget)
+        trigger_layout.addWidget(self.rising_trigger_radio_button)
+        trigger_layout.addWidget(self.falling_trigger_radio_button)
+        trigger_layout.addWidget(QtWidgets.QLabel("Trigger level:"))
+        trigger_layout.addWidget(self.trigger_level_input)
+        trigger_layout.addWidget(self.trigger_enabled_box)
+
+        # Widget for display settings
+        display_settings_widget = QtWidgets.QGroupBox("Display")
+        display_settings_layout = QtWidgets.QVBoxLayout(display_settings_widget)
+        display_settings_layout.addWidget(self.automatic_resize_y_check)
+        display_settings_layout.addWidget(self.automatic_resize_x_check)
+        display_settings_layout.addWidget(self.manual_x_mode_value)
+
+        self.control_panel.addWidget(trigger_box_widget)
+        self.control_panel.addWidget(display_settings_widget)
+        self.control_panel.addStretch()
         self.control_panel.addWidget(self.force_reset_button)
         self.control_panel.addWidget(self.force_trigger_button)
-        self.control_panel.addSpacing(20)
-        self.control_panel.addWidget(self.rising_trigger_radio_button)
-        self.control_panel.addWidget(self.falling_trigger_radio_button)
-        self.control_panel.addSpacing(20)
-        self.control_panel.addWidget(QtWidgets.QLabel("Trigger level:"))
-        self.control_panel.addWidget(self.trigger_level_input)
-        self.control_panel.addStretch()
         self.control_panel.addWidget(self.release_trigger_button)
-        self.control_panel.addWidget(self.trigger_enabled_box)
 
-        self.main_layout = QtWidgets.QVBoxLayout(self)
+        self.main_layout = QtWidgets.QHBoxLayout(self)
         self.main_layout.addWidget(self.plot, stretch=1)
-        self.main_layout.addLayout(self.control_panel)
+        self.main_layout.addWidget(control_widget)
 
         # Callbacks
         self.force_reset_button.clicked.connect(self._reset)
