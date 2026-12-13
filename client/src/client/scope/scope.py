@@ -2,6 +2,7 @@
 from client.protocol import PacketReader, TriggerMode, create_force_trigger_packet, create_reset_packet, create_trigger_value_packet, create_trigger_mode_packet, create_trigger_enabled_packet
 from client.link import Link
 from client.models import ClientConfiguration, Sample
+from client.utils import float_to_fixed
 from .ring_buffer import FloatRingBuffer
 from threading import Thread, Lock, Event
 import logging
@@ -60,8 +61,8 @@ class Scope():
         self._link.write(packet);
 
     """Used by the ui to set the trigger value"""
-    def set_trigger_value(self, value: int):
-        packet = create_trigger_value_packet(value)
+    def set_trigger_value(self, value: float):
+        packet = create_trigger_value_packet(float_to_fixed(value))
         self._link.write(packet)
 
     def set_trigger_enabled(self, value: bool):
