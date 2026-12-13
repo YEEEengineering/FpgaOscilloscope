@@ -4,6 +4,7 @@ from client.models import SimulationConfiguration, TriggerMode, Sample, Configur
 from client.protocol import decode_configuration_packet
 from client.protocol.constants import TX_SYNC_BYTE_VALUE, TX_PACKET_LENGTH, RX_PACKET_LENGTH
 from client.protocol.rx_protocol import create_packet
+from client.utils import samples_to_seconds, streaming_rate
 from .link import Link
 import logging
 import math
@@ -62,9 +63,9 @@ class FakeLink(Link):
         data = b"".join(create_packet(sample) for sample in packets)
 
         # Only streaming samples are paced. Captures are sent as fast as possible
-        streaming_rate = self._config.sample_rate / self._config.decimation_factor
+        rate = streaming_rate(self._config.sample_rate, self._config.decimation_factor)
         time_passed = time.monotonic() - start_time
-        remaining_time = streaming_samples / streaming_rate - time_passed
+        remaining_time = samples_to_seconds(streaming_samples, rate) - time_passed
 
         # If we are too fast, sleep before returning
         if remaining_time > 0:
