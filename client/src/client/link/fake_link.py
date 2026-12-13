@@ -4,7 +4,10 @@ from client.models import SimulationConfiguration, TriggerMode, Sample, Configur
 from client.protocol import decode_configuration_packet
 from client.protocol.constants import TX_SYNC_BYTE_VALUE, TX_PACKET_LENGTH, RX_PACKET_LENGTH
 from client.protocol.rx_protocol import create_packet
+<<<<<<< HEAD
 from client.utils import samples_to_seconds, streaming_rate
+=======
+>>>>>>> 3fd3b87148e9a78ee3af60e5a1863607732d3ff7
 from .link import Link
 import logging
 import math

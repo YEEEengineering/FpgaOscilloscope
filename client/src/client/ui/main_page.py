@@ -39,6 +39,7 @@ class MainPage(QtWidgets.QWidget):
         self.trigger_mode_group.addButton(self.rising_trigger_radio_button)
         self.trigger_mode_group.addButton(self.falling_trigger_radio_button)
         self.trigger_level_input = QtWidgets.QDoubleSpinBox()
+<<<<<<< HEAD
         self.trigger_level_input.setDecimals(3)
         self.trigger_level_input.setSingleStep(0.1)
         self.trigger_level_input.setRange(y_min, y_max - 0.001)
@@ -56,12 +57,28 @@ class MainPage(QtWidgets.QWidget):
         self.lock_x_value.setValue(window_seconds)
         self.lock_x_value.setEnabled(False)
 
+=======
+
+        # TODO: Add correct range here and double check the trigger level calc
+        self.trigger_level_input.setRange(-8, 8)
+
+        # Display setting widgets
+        self.automatic_resize_y_check = QtWidgets.QCheckBox("Automatic resize Y")
+        self.automatic_resize_x_check = QtWidgets.QCheckBox("Automatic resize X")
+        self.manual_x_mode_value = QtWidgets.QDoubleSpinBox()
+        self.manual_x_mode_value.setRange(0.0000001, (self._config.sample_rate / self._config.decimation_factor) / self._config.batch_size)
+
+>>>>>>> 3fd3b87148e9a78ee3af60e5a1863607732d3ff7
         # Action button widgets
         self.force_reset_button = QtWidgets.QPushButton("Force reset")
         self.force_trigger_button = QtWidgets.QPushButton("Force trigger")
         self.release_trigger_button = QtWidgets.QPushButton("Release trigger")
         self.release_trigger_button.setEnabled(False)
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 3fd3b87148e9a78ee3af60e5a1863607732d3ff7
         # Layout for the control panel
         control_widget = QtWidgets.QWidget()
         self.control_panel = QtWidgets.QVBoxLayout(control_widget)
@@ -79,8 +96,13 @@ class MainPage(QtWidgets.QWidget):
         display_settings_widget = QtWidgets.QGroupBox("Display")
         display_settings_layout = QtWidgets.QVBoxLayout(display_settings_widget)
         display_settings_layout.addWidget(self.automatic_resize_y_check)
+<<<<<<< HEAD
         display_settings_layout.addWidget(self.lock_x_check)
         display_settings_layout.addWidget(self.lock_x_value)
+=======
+        display_settings_layout.addWidget(self.automatic_resize_x_check)
+        display_settings_layout.addWidget(self.manual_x_mode_value)
+>>>>>>> 3fd3b87148e9a78ee3af60e5a1863607732d3ff7
 
         self.control_panel.addWidget(trigger_box_widget)
         self.control_panel.addWidget(display_settings_widget)
