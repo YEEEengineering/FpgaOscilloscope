@@ -1,7 +1,7 @@
 from client.scope import Scope
 from client.protocol import TriggerMode
 from client.models import ClientConfiguration
-from client.models.sample import SAMPLE_MIN, SAMPLE_MAX, FRACTION_BITS
+from client.utils import float_range, samples_to_seconds, streaming_rate, time_axis
 import pyqtgraph as pg
 from pyqtgraph.Qt import QtCore, QtWidgets
 import logging
@@ -16,6 +16,8 @@ class MainPage(QtWidgets.QWidget):
         self._config = config
         self.setWindowTitle("Oscilloscope")
         self._capture_displayed = False
+        self._time = numpy.array([])
+        self._data = numpy.array([])
 
         # Setting the plot
         self.plot = pg.PlotWidget()
@@ -24,12 +26,10 @@ class MainPage(QtWidgets.QWidget):
         self.plot.setLabel("left", "Voltage", units="V")
         self.curve = self.plot.plot(pen='y')
 
-        # Fixed y range covering all values a sample can hold. X follows the data.
-        y_min = SAMPLE_MIN / (1 << FRACTION_BITS)
-        y_max = SAMPLE_MAX / (1 << FRACTION_BITS)
+        y_min, y_max = float_range()
+        self._y_min, self._y_max = y_min, y_max
         self.plot.setYRange(y_min, y_max, padding=0)
         self.plot.setLimits(yMin=y_min, yMax=y_max)
-        self.plot.enableAutoRange(x=True, y=False)
 
         # Trigger widgets
         self.trigger_enabled_box = QtWidgets.QCheckBox("Enable trigger")
@@ -39,22 +39,28 @@ class MainPage(QtWidgets.QWidget):
         self.trigger_mode_group.addButton(self.rising_trigger_radio_button)
         self.trigger_mode_group.addButton(self.falling_trigger_radio_button)
         self.trigger_level_input = QtWidgets.QDoubleSpinBox()
-
-        # TODO: Add correct range here and double check the trigger level calc
-        self.trigger_level_input.setRange(-8, 8)
+        self.trigger_level_input.setDecimals(3)
+        self.trigger_level_input.setSingleStep(0.1)
+        self.trigger_level_input.setRange(y_min, y_max - 0.001)
+        self.trigger_level_input.setSuffix(" V")
 
         # Display setting widgets
         self.automatic_resize_y_check = QtWidgets.QCheckBox("Automatic resize Y")
-        self.automatic_resize_x_check = QtWidgets.QCheckBox("Automatic resize X")
-        self.manual_x_mode_value = QtWidgets.QDoubleSpinBox()
-        self.manual_x_mode_value.setRange(0.0000001, (self._config.sample_rate / self._config.decimation_factor) / self._config.batch_size)
+        self.lock_x_check = QtWidgets.QCheckBox("Lock X")
+        self.lock_x_value = QtWidgets.QDoubleSpinBox()
+        window_rate = streaming_rate(self._config.sample_rate, self._config.decimation_factor)
+        window_seconds = samples_to_seconds(self._config.window_size, window_rate)
+        self.lock_x_value.setDecimals(5)
+        self.lock_x_value.setSuffix(" s")
+        self.lock_x_value.setRange(0.00001, window_seconds)
+        self.lock_x_value.setValue(window_seconds)
+        self.lock_x_value.setEnabled(False)
 
         # Action button widgets
         self.force_reset_button = QtWidgets.QPushButton("Force reset")
         self.force_trigger_button = QtWidgets.QPushButton("Force trigger")
         self.release_trigger_button = QtWidgets.QPushButton("Release trigger")
         self.release_trigger_button.setEnabled(False)
-
 
         # Layout for the control panel
         control_widget = QtWidgets.QWidget()
@@ -73,8 +79,8 @@ class MainPage(QtWidgets.QWidget):
         display_settings_widget = QtWidgets.QGroupBox("Display")
         display_settings_layout = QtWidgets.QVBoxLayout(display_settings_widget)
         display_settings_layout.addWidget(self.automatic_resize_y_check)
-        display_settings_layout.addWidget(self.automatic_resize_x_check)
-        display_settings_layout.addWidget(self.manual_x_mode_value)
+        display_settings_layout.addWidget(self.lock_x_check)
+        display_settings_layout.addWidget(self.lock_x_value)
 
         self.control_panel.addWidget(trigger_box_widget)
         self.control_panel.addWidget(display_settings_widget)
@@ -94,6 +100,9 @@ class MainPage(QtWidgets.QWidget):
         self.trigger_level_input.editingFinished.connect(self._update_trigger_value)
         self.release_trigger_button.clicked.connect(self._release_trigger)
         self.trigger_enabled_box.checkStateChanged.connect(self._update_trigger_enabled)
+        self.automatic_resize_y_check.toggled.connect(self._update_resize_y)
+        self.lock_x_check.toggled.connect(self._update_lock_x)
+        self.lock_x_value.valueChanged.connect(self._update_view)
 
         # Update timer
         self.timer = QtCore.QTimer()
@@ -103,13 +112,17 @@ class MainPage(QtWidgets.QWidget):
     def _reset(self):
         logger.info("Force reset pressed")
         self._scope.reset()
-        self._capture_displayed = False
-        self.release_trigger_button.setEnabled(False)
+        self._set_capture_displayed(False)
 
     def _release_trigger(self):
-        self.release_trigger_button.setEnabled(False)
-        self._capture_displayed = False
+        self._set_capture_displayed(False)
         self._scope.release_trigger()
+
+    def _set_capture_displayed(self, displayed: bool):
+        self._capture_displayed = displayed
+        self.release_trigger_button.setEnabled(displayed)
+        self.lock_x_check.setEnabled(not displayed)
+        self.lock_x_value.setEnabled(not displayed and self.lock_x_check.isChecked())
 
     def _force_trigger(self):
         logger.info("Force trigger pressed")
@@ -135,14 +148,45 @@ class MainPage(QtWidgets.QWidget):
             if self._capture_displayed:
                 return
             logger.info("Capture received")
-            self.release_trigger_button.setEnabled(True)
             data = numpy.array([sample.get_float() for sample in self._scope.capture])
             rate = self._config.sample_rate
-            self._capture_displayed = True
+            self._set_capture_displayed(True)
         # No capture, just update the streaming
         else:
             data = self._scope.get_window()
-            rate = self._config.sample_rate / self._config.decimation_factor
+            rate = streaming_rate(self._config.sample_rate, self._config.decimation_factor)
 
-        time = numpy.arange(len(data)) / rate
-        self.curve.setData(time, data)
+        self._data = data
+        self._time = time_axis(len(data), rate)
+
+        # Shifting the capture if not displaying capture
+        if not self._capture_displayed and len(data) > 0:
+            self._time -= self._time[-1]
+        self.curve.setData(self._time, self._data)
+        self._update_view()
+
+    def _update_resize_y(self, enabled: bool):
+        if not enabled:
+            self.plot.setYRange(self._y_min, self._y_max, padding=0)
+        self._update_view()
+
+    def _update_lock_x(self, enabled: bool):
+        self.lock_x_value.setEnabled(enabled)
+        self._update_view()
+
+    def _update_view(self):
+        if len(self._time) == 0:
+            return
+        x_min = self._time[0]
+        x_max = self._time[-1]
+        if self.lock_x_check.isChecked() and not self._capture_displayed:
+            width = self.lock_x_value.value()
+            x_min = x_max - width
+
+        self.plot.setXRange(x_min, x_max, padding=0)
+
+        if self.automatic_resize_y_check.isChecked():
+            visible = self._data[(self._time >= x_min) & (self._time <= x_max)]
+            limit = 1.1 * numpy.abs(visible).max(initial=0)
+            if limit > 0:
+                self.plot.setYRange(-limit, limit, padding=0)
