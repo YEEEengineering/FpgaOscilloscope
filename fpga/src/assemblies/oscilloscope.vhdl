@@ -19,15 +19,15 @@ ENTITY oscilloscope IS
         vauxp3 : IN STD_LOGIC;
         vauxn3 : IN STD_LOGIC;
 
-        -- Attenuator SPI Signals
-        ATTENUATOR_MCLK : OUT STD_LOGIC;
-        ATTENUATOR_CS : OUT STD_LOGIC;
-        ATTENUATOR_DATA : OUT STD_LOGIC;
+        -- Potentiometer SPI Signals
+        POT_CLK : OUT STD_LOGIC;
+        POT_CS : OUT STD_LOGIC;
+        POT_SI : OUT STD_LOGIC;
 
         -- Gain Controller SPI Signals
-        GAIN_CONTROLLER_MCLK : OUT STD_LOGIC;
-        GAIN_CONTROLLER_CS : OUT STD_LOGIC;
-        GAIN_CONTROLLER_DATA : OUT STD_LOGIC;
+        PGA_CLK : OUT STD_LOGIC;
+        PGA_CS : OUT STD_LOGIC;
+        PGA_SI : OUT STD_LOGIC;
         
         -- Error signals to leds
         FRAMING_ERROR_LED : OUT STD_LOGIC;
@@ -187,12 +187,12 @@ BEGIN
     SPI_inst : ENTITY work.SPI_PGA_ATT
         PORT MAP(
             clk            => CLK100MHZ,
-            PGA_CLK        => GAIN_CONTROLLER_MCLK,   -- PGA = gain controller
-            PGA_CS         => GAIN_CONTROLLER_CS,
-            PGA_SI         => GAIN_CONTROLLER_DATA,
-            POT_CLK        => ATTENUATOR_MCLK,        -- pot = attenuator
-            POT_CS         => ATTENUATOR_CS,
-            POT_SI         => ATTENUATOR_DATA,
+            PGA_CLK        => PGA_CLK,   -- PGA = gain controller
+            PGA_CS         => PGA_CS,
+            PGA_SI         => PGA_SI,
+            POT_CLK        => POT_CLK,        -- pot = attenuator
+            POT_CS         => POT_CS,
+            POT_SI         => POT_SI,
             Selected_Gain  => Selected_Gain,
             Selected_Atten => Selected_Atten,
             Gain           => Gain,
