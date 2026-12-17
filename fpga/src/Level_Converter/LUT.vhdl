@@ -10,7 +10,7 @@ use ieee.numeric_std.all;
 
 package range_pkg is
 
-    constant N_RANGES : natural := 8; -- change 
+    constant N_RANGES : natural := 14; -- change 
     subtype range_idx_t is natural range 0 to N_RANGES - 1;
 
     -- Output format: signed 20 bit, input volts with 16 fractional bits.
