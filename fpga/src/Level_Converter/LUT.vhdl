@@ -23,8 +23,8 @@ package range_pkg is
     constant PGA_G1 : std_logic_vector(2 downto 0) := "000";
     constant PGA_G2 : std_logic_vector(2 downto 0) := "001";
 
-    constant ZERO_G1 : natural := 2109;  -- 543 mV
-    constant ZERO_G2 : natural := 2019;  -- 543
+    constant ZERO_G1 : natural := 2048;  -- 543 mV
+    constant ZERO_G2 : natural := 2048;  -- 543
 
     type range_t is record
         pot_code  : std_logic_vector(7 downto 0);  -- AD5260 code (to SPI)
