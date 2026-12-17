@@ -45,7 +45,7 @@ architecture rtl of Level_Converter is
     constant PROD_W : natural := DIFF_W + COEF_W + 1;  -- 38
     constant OUT_FRAC_BITS : natural := 16;            -- fractional bits in Sample_out
     -- Coefficients give Vin * 2^17 after dropping COEF_FRAC bits, so drop one more
-    constant SHIFT   : natural := COEF_FRAC;
+    constant SHIFT   : natural := COEF_FRAC + 17 - OUT_FRAC_BITS;
     constant SHIFT_W : natural := PROD_W - SHIFT;                    -- 21
 
     constant OUT_MAX : signed(SHIFT_W - 1 downto 0) := to_signed( 2**(OUT_W - 1) - 1, SHIFT_W);
