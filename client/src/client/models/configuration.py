@@ -13,7 +13,7 @@ class ClientConfiguration(BaseModel):
     batch_size : int = 200
 
     # How large a capture is
-    capture_size : int = 2**15
+    capture_size : int = 2**16 - 1
 
     # Rate the capture samples are taken at (samples per second)
     sample_rate : int = 1_000_000
