@@ -55,8 +55,8 @@ architecture rtl of AGC is
     -- Recalculate if the LUT changes.
     type thresh_t is array (range_idx_t) of natural;
     --                              0     1     2     3     4     5     6     7
-    constant UP_HI : thresh_t := (4095, 3641, 3641, 3636, 3640, 3638, 3590, 3621);
-    constant UP_LO : thresh_t := (   0,  537,  537,  543,  539,  541,  473,  530);
+    constant UP_HI : thresh_t := (4095, 3626, 3629, 3617, 3654, 3638, 3627, 3590, 3625, 3631, 3619, 3627, 3629, 3621);
+    constant UP_LO : thresh_t := (   0,  564,  542,  535,  553,  545,  451,  540, 526,  520,  532,  524,  522,  531);
 
 
 begin
@@ -133,7 +133,7 @@ begin
                             if s < mn then mn := s; end if;
 
                             if (s >= 4095 - margin) or (s <= margin) then
-                                -- Clipping: less sensitive right away (wins over stepping up)
+                                -- Clipping: less sensitive 
                                 quiet_cnt <= 0;
                                 clipped   <= '1';
                                 if range_sel_r < N_RANGES - 1 then
